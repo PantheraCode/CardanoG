@@ -1,0 +1,16 @@
+name = "cardanopay/contracts"
+version = "1.0.0"
+plutus = "v2"
+compiler = "v1.0.28-alpha"
+license = "Apache-2.0"
+description = "CardanoPay smart contracts for escrow, payroll, and treasury management"
+
+[repository]
+user = "cardanopay"
+project = "contracts"
+platform = "github"
+
+[[dependencies]]
+name = "aiken-lang/stdlib"
+version = "1.9.0"
+source = "github"

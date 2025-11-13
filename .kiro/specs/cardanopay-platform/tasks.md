@@ -1,0 +1,683 @@
+# Implementation Plan
+
+- [x] 1. Initialize monorepo structure and development environment ✅ COMPLETED
+  - [x] Create root directory with packages for contracts, backend, frontend, shared
+  - [x] Setup TypeScript configuration with strict mode for all packages
+  - [x] Configure ESLint and Prettier with shared configs
+  - [x] Create Docker Compose file with PostgreSQL, Redis, and development services
+  - [x] Setup package.json scripts for building, testing, and running all packages
+  - [x] Create README.md with project overview and setup instructions
+  - [x] Create CONTRIBUTING.md with development guidelines
+  - [x] Setup .gitignore with appropriate exclusions
+  - _Requirements: Foundation for all subsequent development_
+  - _Status: Phase 1 complete. All workspace packages initialized with proper dependencies._
+
+- [x] 2. Setup shared package with types and utilities
+  - [x] 2.1 Create TypeScript type definitions for smart contract data structures
+    - Define EscrowDatum, PayrollDatum, TreasuryDatum types
+    - Define Redeemer types for all contracts
+    - Create Transaction, Balance, and Asset types
+    - _Requirements: 1.1, 2.1, 3.1, 4.1, 5.1_
+  - [x] 2.2 Implement Zod validation schemas
+    - Create schemas for API request/response validation
+    - Implement address validation schema for Cardano addresses
+    - Create amount validation with decimal precision handling
+    - _Requirements: 2.1, 8.1_
+  - [x] 2.3 Create shared constants and utilities
+    - Define network constants (testnet/mainnet endpoints)
+    - Implement address formatting utilities
+    - Create amount conversion helpers (lovelace ↔ ADA)
+    - _Requirements: 2.1, 8.2_
+
+- [x] 3. Develop Aiken smart contracts
+  - [x] 3.1 Implement Payment Escrow validator
+    - Write datum and redeemer type definitions
+    - Implement Release redeemer validation (deadline check, approval verification)
+    - Implement Cancel redeemer validation (payer signature, refund logic)
+    - Implement Approve redeemer validation (approver verification, datum update)
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+
+  - [x] 3.2 Implement Payroll Distribution validator
+    - Write datum structure with company, employees list, and total amount
+    - Implement Distribute redeemer with sum validation and output creation
+    - Implement Cancel redeemer with company signature verification
+    - Add multi-asset support for stablecoins (USDC, DJED, iUSD)
+    - _Requirements: 4.1, 4.2, 4.3, 4.4_
+  - [x] 3.3 Implement Treasury Multi-sig validator
+    - Write datum with signers, threshold, and proposals
+    - Implement Propose redeemer with role verification
+    - Implement Approve redeemer with approval tracking
+    - Implement Execute redeemer with threshold check and spending limit validation
+    - Implement AddSigner/RemoveSigner redeemers with admin role check
+    - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5_
+  - [x] 3.4 Write comprehensive smart contract tests
+    - Create unit tests for each validator with valid inputs
+    - Test rejection scenarios (invalid signatures, expired deadlines, insufficient approvals)
+    - Test edge cases (zero amounts, maximum values, boundary conditions)
+    - Implement property-based tests for amount conservation
+    - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.3, 4.4, 5.1, 5.2, 5.3, 5.4, 5.5_
+  - [x] 3.5 Compile contracts and deploy to testnet
+    - Compile Aiken contracts to Plutus scripts
+    - Generate script addresses for each validator
+    - Deploy to Cardano Preview testnet
+    - Document script addresses and deployment parameters
+    - _Requirements: 3.1, 4.1, 5.1_
+
+- [x] 4. Setup backend infrastructure
+  - [x] 4.1 Initialize Express server with TypeScript
+    - Create Express app with middleware setup
+    - Configure CORS with frontend domain whitelist
+    - Add Helmet.js security headers
+    - Implement request logging middleware
+    - Setup error handling middleware
+    - _Requirements: 1.1, 11.1, 11.2_
+  - [x] 4.2 Setup Prisma with PostgreSQL
+    - Create Prisma schema with all models (User, Company, Employee, Transaction, etc.)
+    - Configure database connection with connection pooling
+    - Create initial migration
+    - Generate Prisma client
+    - _Requirements: 2.1, 4.1, 5.1, 6.1, 11.1_
+  - [x] 4.3 Configure Redis for caching and sessions
+    - Setup Redis client with connection handling
+    - Implement cache wrapper with TTL management
+    - Create session store for authentication
+    - _Requirements: 1.4, 6.4_
+  - [x] 4.4 Setup environment configuration
+    - Create .env.example with all required variables
+    - Implement config loader with validation
+    - Setup different configs for development, staging, production
+    - _Requirements: All requirements depend on proper configuration_
+
+- [x] 5. Implement authentication service
+  - [x] 5.1 Create challenge generation endpoint
+    - Generate random challenge string with timestamp
+    - Store challenge in Redis with 5-minute expiration
+    - Return challenge to client for wallet signing
+    - _Requirements: 1.3_
+  - [x] 5.2 Implement signature verification
+    - Verify wallet signature using Cardano cryptography libraries
+    - Validate challenge hasn't expired
+    - Check wallet address matches signature
+    - _Requirements: 1.4_
+  - [x] 5.3 Implement JWT token generation and validation
+    - Generate access token (15 min expiration) and refresh token (7 days)
+    - Store refresh token in Redis
+    - Create middleware to validate JWT on protected routes
+    - Implement token refresh endpoint
+    - _Requirements: 1.4, 1.5_
+  - [x] 5.4 Create authentication routes
+    - POST /api/auth/challenge - Generate challenge
+    - POST /api/auth/verify - Verify signature and issue tokens
+    - POST /api/auth/refresh - Refresh access token
+    - POST /api/auth/logout - Revoke tokens
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+
+- [x] 6. Implement Cardano integration service
+  - [x] 6.1 Setup Lucid library with Blockfrost
+    - Initialize Lucid with Blockfrost provider
+    - Configure for Preview testnet
+    - Implement connection health check
+    - Add fallback to Koios if Blockfrost fails
+    - _Requirements: 2.2, 2.3_
+  - [x] 6.2 Implement transaction building methods
+    - Create buildPaymentTx for simple transfers
+    - Create buildEscrowLockTx with datum attachment
+    - Create buildEscrowReleaseTx with redeemer
+    - Create buildPayrollTx for batch distributions
+    - Create buildTreasuryTx for multi-sig operations
+    - _Requirements: 2.2, 3.1, 3.3, 4.3, 5.4_
+  - [x] 6.3 Implement UTXO management
+    - Create getUTxOs method to query address UTXOs
+    - Implement coin selection algorithm for optimal UTXO usage
+    - Add UTXO consolidation logic to prevent fragmentation
+    - _Requirements: 2.2, 8.3_
+  - [x] 6.4 Implement fee estimation
+    - Calculate transaction size based on inputs/outputs
+    - Query current protocol parameters for fee calculation
+    - Return estimated fee in lovelace and ADA
+    - _Requirements: 8.1, 8.2, 8.4_
+  - [x] 6.5 Implement transaction submission
+    - Submit signed transaction to blockchain
+    - Return transaction hash
+    - Handle submission errors with retry logic
+    - _Requirements: 2.4_
+  - [x] 6.6 Implement blockchain query methods
+    - Create getBalance method for address balance queries
+    - Implement getTransaction for tx details lookup
+    - Add getBlockHeight for current chain tip
+    - _Requirements: 6.1, 8.3_
+
+- [x] 7. Implement transaction indexer service
+  - [x] 7.1 Create blockchain monitoring loop
+    - Poll Blockfrost every 20 seconds for new blocks
+    - Query contract addresses for new UTXOs
+    - Track last synced block in Redis
+    - _Requirements: 2.5, 6.3_
+  - [x] 7.2 Implement transaction parsing
+    - Parse transaction metadata and datum
+    - Extract relevant information (amount, addresses, status)
+    - Handle different transaction types (payment, escrow, payroll, treasury)
+    - _Requirements: 4.5, 6.3_
+  - [x] 7.3 Update database with transaction status
+    - Create or update Transaction records atomically
+    - Update related records (PayrollBatch, Proposal status)
+    - Emit events for webhook processing
+    - _Requirements: 2.5, 6.3, 6.4_
+  - [x] 7.4 Handle blockchain reorganizations
+    - Detect chain reorgs by monitoring block hashes
+    - Rollback affected transactions
+    - Re-index from last stable block
+    - _Requirements: 6.3_
+
+- [x] 8. Implement payment API endpoints
+  - [x] 8.1 Create POST /api/payments/send endpoint
+    - Validate request body (recipient address, amount, asset)
+    - Check user balance is sufficient
+    - Build transaction using Cardano service
+    - Return unsigned transaction for wallet signing
+    - _Requirements: 2.1, 2.2, 8.3_
+  - [x] 8.2 Create POST /api/payments/estimate endpoint
+    - Validate payment parameters
+    - Calculate transaction fee
+    - Return fee estimate with USD equivalent
+    - _Requirements: 8.1, 8.2, 8.4_
+  - [x] 8.3 Create GET /api/payments/history endpoint
+    - Query transactions for authenticated user
+    - Implement pagination (50 items per page)
+    - Filter by status, type, date range
+    - Return transaction list with metadata
+    - _Requirements: 6.1, 6.2_
+  - [x] 8.4 Create GET /api/payments/:id endpoint
+    - Fetch transaction details by ID or hash
+    - Include confirmation count and block info
+    - Return full transaction data
+    - _Requirements: 6.5_
+  - [x] 8.5 Create POST /api/payments/:id/cancel endpoint
+    - Verify user owns the payment
+    - Check payment is still pending
+    - Build cancellation transaction
+    - _Requirements: 3.5_
+
+- [x] 9. Implement escrow API endpoints
+  - [x] 9.1 Create POST /api/escrow/create endpoint
+    - Validate escrow parameters (payee, amount, deadline, approvers)
+    - Build escrow lock transaction with datum
+    - Return transaction for signing
+    - _Requirements: 3.1_
+  - [x] 9.2 Create POST /api/escrow/:id/release endpoint
+    - Verify deadline has passed or approvals met
+    - Build release transaction with redeemer
+    - Return transaction for signing
+    - _Requirements: 3.3_
+  - [x] 9.3 Create POST /api/escrow/:id/approve endpoint
+    - Verify approver is in approvers list
+    - Record approval in database
+    - Update escrow datum if on-chain approval needed
+    - _Requirements: 3.4_
+  - [x] 9.4 Create POST /api/escrow/:id/cancel endpoint
+    - Verify requester is payer
+    - Check deadline not passed
+    - Build cancel transaction with refund
+    - _Requirements: 3.5_
+
+- [x] 10. Implement payroll service and API
+  - [x] 10.1 Create payroll service methods
+    - Implement createBatch to validate and store payroll data
+    - Implement importFromCSV to parse employee data
+    - Implement submitBatch to build and submit blockchain transaction
+    - Implement approveBatch for multi-sig approval workflow
+    - _Requirements: 4.1, 4.2, 4.3_
+  - [x] 10.2 Create POST /api/payroll/create endpoint
+    - Validate company ownership
+    - Validate employee list (addresses and amounts)
+    - Calculate total amount
+    - Create PayrollBatch record
+    - _Requirements: 4.1, 4.2_
+  - [x] 10.3 Create POST /api/payroll/:id/submit endpoint
+    - Verify company authorization
+    - Build payroll distribution transaction
+    - Submit to blockchain
+    - Update batch status
+    - _Requirements: 4.3, 4.4_
+  - [x] 10.4 Create GET /api/payroll/history endpoint
+    - Query payroll batches for company
+    - Include pagination and filtering
+    - Return batch list with status
+    - _Requirements: 4.5_
+  - [x] 10.5 Create POST /api/payroll/schedule endpoint
+    - Validate recurring schedule parameters
+    - Create RecurringSchedule record
+    - Calculate next execution time
+    - _Requirements: 9.1, 9.2_
+  - [x] 10.6 Implement recurring payroll processor
+    - Create background job to check for due schedules
+    - Automatically create and submit payroll batches
+    - Update next execution time
+    - Handle failures with retry logic
+    - _Requirements: 9.2, 9.3_
+
+- [x] 11. Implement treasury service and API
+  - [x] 11.1 Create treasury service methods
+    - Implement createTreasury to deploy multi-sig contract
+    - Implement proposeTransaction to create proposals
+    - Implement approveProposal to record approvals
+    - Implement executeProposal to submit approved transactions
+    - _Requirements: 5.1, 5.2, 5.3, 5.4_
+  - [x] 11.2 Create POST /api/treasury/create endpoint
+    - Validate signers and threshold configuration
+    - Deploy treasury contract to blockchain
+    - Store treasury record with script address
+    - _Requirements: 5.1_
+  - [x] 11.3 Create POST /api/treasury/propose endpoint
+    - Verify proposer has required role
+    - Validate transaction parameters
+    - Create Proposal record
+    - _Requirements: 5.2_
+  - [x] 11.4 Create POST /api/treasury/approve endpoint
+    - Verify approver is treasury signer
+    - Record approval
+    - Check if threshold reached
+    - _Requirements: 5.3_
+  - [x] 11.5 Create POST /api/treasury/execute endpoint
+    - Verify proposal has sufficient approvals
+    - Check spending limits
+    - Build and submit treasury transaction
+    - Update proposal status
+    - _Requirements: 5.4, 5.5_
+  - [x] 11.6 Create GET /api/treasury/pending endpoint
+    - Query pending proposals for treasury
+    - Include approval status for each
+    - Return proposals list
+    - _Requirements: 10.1, 10.2_
+  - [x] 11.7 Create GET /api/treasury/balance endpoint
+    - Query treasury address balance
+    - Return balance by asset
+    - _Requirements: 10.2_
+
+- [x] 12. Implement webhook service and API
+  - [x] 12.1 Create webhook service methods
+    - Implement register to store webhook configuration
+    - Implement deliver with retry logic and exponential backoff
+    - Implement HMAC signature generation for security
+    - _Requirements: 7.1, 7.2, 7.3_
+  - [x] 12.2 Create POST /api/webhooks/register endpoint
+    - Validate webhook URL and event types
+    - Generate webhook secret
+    - Store webhook configuration
+    - _Requirements: 7.1_
+  - [x] 12.3 Create GET /api/webhooks endpoint
+    - List user's registered webhooks
+    - Include delivery statistics
+    - _Requirements: 7.1_
+  - [x] 12.4 Create DELETE /api/webhooks/:id endpoint
+    - Verify webhook ownership
+    - Delete webhook configuration
+    - _Requirements: 7.1_
+  - [x] 12.5 Implement webhook delivery worker
+    - Listen for transaction events from indexer
+    - Match events to registered webhooks
+    - Deliver payloads with retry logic (5 attempts)
+    - Track delivery status
+    - _Requirements: 7.2, 7.3, 7.4_
+
+- [x] 13. Implement audit logging
+  - [x] 13.1 Create audit logging middleware
+    - Capture user actions on sensitive endpoints
+    - Record IP address, user agent, and request details
+    - Store in AuditLog table
+    - _Requirements: 11.1, 11.2, 11.3_
+  - [x] 13.2 Create GET /api/audit/logs endpoint
+    - Query audit logs with filtering
+    - Implement pagination
+    - Restrict access to admin users
+    - _Requirements: 11.4, 11.5_
+
+- [x] 14. Create OpenAPI documentation
+  - [x] 14.1 Setup Swagger/OpenAPI tooling
+    - Install swagger-jsdoc and swagger-ui-express
+    - Configure OpenAPI specification structure
+    - _Requirements: 12.1_
+  - [x] 14.2 Document all API endpoints
+    - Add JSDoc comments to route handlers
+    - Define request/response schemas
+    - Include authentication requirements
+    - Add example requests and responses
+    - _Requirements: 12.2, 12.3_
+  - [x] 14.3 Create interactive API documentation page
+    - Serve Swagger UI at /api/docs
+    - Enable "Try it out" functionality
+    - _Requirements: 12.4, 12.5_
+
+- [x] 15. Setup frontend Next.js application
+  - [x] 15.1 Initialize Next.js 14 with App Router
+    - Create Next.js project with TypeScript
+    - Configure app directory structure
+    - Setup layout and root page
+    - _Requirements: 1.1_
+  - [x] 15.2 Configure TailwindCSS and shadcn/ui
+    - Install and configure Tailwind
+    - Setup shadcn/ui components
+    - Create theme configuration with dark mode support
+    - _Requirements: 1.1_
+  - [x] 15.3 Setup state management
+    - Create Zustand stores (wallet, auth, transactions)
+    - Configure React Query with providers
+    - Setup query client with caching strategy
+    - _Requirements: 1.1, 6.4_
+  - [x] 15.4 Create layout and navigation
+    - Build responsive header with wallet connection button
+    - Create sidebar navigation
+    - Implement dark/light mode toggle
+    - Add footer
+    - _Requirements: 1.1_
+
+- [x] 16. Implement wallet connection
+  - [x] 16.1 Create WalletConnector component
+    - Detect available CIP-30 wallets
+    - Display wallet selection modal
+    - Handle wallet connection flow
+    - Store wallet state in Zustand
+    - _Requirements: 1.1, 1.2_
+  - [x] 16.2 Implement wallet state management
+    - Create wallet store with connect/disconnect actions
+    - Persist connection preference
+    - Auto-reconnect on page load
+    - Handle wallet disconnection events
+    - _Requirements: 1.1, 1.2_
+  - [x] 16.3 Create authentication flow
+    - Request challenge from backend
+    - Sign challenge with wallet
+    - Submit signature for verification
+    - Store JWT tokens securely
+    - _Requirements: 1.3, 1.4_
+
+- [x] 17. Build dashboard page
+  - [x] 17.1 Create dashboard layout
+    - Design responsive grid layout
+    - Add summary cards (balance, recent transactions, pending approvals)
+    - Create quick action buttons
+    - _Requirements: 6.1_
+  - [x] 17.2 Implement balance display
+    - Fetch wallet balance from API
+    - Display ADA and stablecoin balances
+    - Show USD equivalent values
+    - Auto-refresh every 30 seconds
+    - _Requirements: 6.1, 8.2_
+  - [x] 17.3 Create recent transactions widget
+    - Fetch latest 5 transactions
+    - Display with status indicators
+    - Link to full transaction history
+    - _Requirements: 6.1, 6.2_
+
+- [x] 18. Build payment pages
+  - [x] 18.1 Create payment send form
+    - Build form with recipient address input
+    - Add amount input with asset selector
+    - Implement address validation with visual feedback
+    - Add fee estimation display
+    - Show balance check
+    - _Requirements: 2.1, 8.1, 8.2, 8.3_
+  - [x] 18.2 Implement payment submission flow
+    - Build transaction via API
+    - Request wallet signature
+    - Submit signed transaction
+    - Show confirmation with transaction hash
+    - Redirect to transaction details
+    - _Requirements: 2.2, 2.3, 2.4_
+  - [x] 18.3 Create transaction history page
+    - Fetch transactions with pagination
+    - Display in table with filters (status, type, date)
+    - Add search by address or hash
+    - Implement CSV export
+    - _Requirements: 6.1, 6.2_
+  - [x] 18.4 Create transaction details page
+    - Display full transaction information
+    - Show confirmation progress
+    - Link to blockchain explorer
+    - Display metadata if present
+    - _Requirements: 6.5_
+
+- [x] 19. Build payroll management pages
+  - [x] 19.1 Create payroll list page
+    - Display payroll batches in table
+    - Show status, pay period, total amount
+    - Add filters and search
+    - Link to batch details
+    - _Requirements: 4.5_
+  - [x] 19.2 Create payroll creation form
+    - Build employee input table with add/remove rows
+    - Implement CSV import functionality
+    - Add amount validation and total calculation
+    - Show fee estimate for batch
+    - _Requirements: 4.1, 4.2_
+  - [x] 19.3 Implement payroll submission flow
+    - Submit batch to API
+    - Request wallet signature for transaction
+    - Show submission progress
+    - Display confirmation
+    - _Requirements: 4.3, 4.4_
+  - [x] 19.4 Create recurring payroll setup
+    - Build schedule configuration form
+    - Select frequency (weekly, biweekly, monthly)
+    - Set employee list and amounts
+    - Display next scheduled run
+    - _Requirements: 9.1, 9.4_
+
+- [x] 20. Build treasury management pages
+  - [x] 20.1 Create treasury creation form
+    - Input signer addresses with role selection
+    - Set approval threshold
+    - Configure spending limits
+    - Submit treasury creation
+    - _Requirements: 5.1_
+  - [x] 20.2 Create treasury dashboard
+    - Display treasury balance by asset
+    - Show pending proposals count
+    - List recent transactions
+    - Display signer list
+    - _Requirements: 10.2_
+  - [x] 20.3 Create proposal creation form
+    - Input recipient and amount
+    - Add description field
+    - Submit proposal
+    - _Requirements: 5.2_
+  - [x] 20.4 Create pending approvals page
+    - List proposals requiring user's approval
+    - Display proposal details
+    - Show current approval count vs threshold
+    - Add approve/reject buttons
+    - _Requirements: 10.1, 10.2, 10.3_
+  - [x] 20.5 Implement proposal execution
+    - Show execute button when threshold met
+    - Request wallet signature
+    - Submit execution transaction
+    - Update proposal status
+    - _Requirements: 5.4, 10.4_
+
+- [x] 21. Implement real-time updates
+  - [x] 21.1 Create polling mechanism for transaction status
+    - Poll API every 10 seconds for pending transactions
+    - Update transaction store on status changes
+    - Show notifications for confirmations
+    - _Requirements: 6.4_
+  - [x] 21.2 Implement optimistic UI updates
+    - Update UI immediately on user actions
+    - Revert on API errors
+    - Show loading states
+    - _Requirements: 6.4_
+
+- [x] 22. Add notification system
+  - [x] 22.1 Create notification component
+    - Build toast notification UI
+    - Support success, error, warning, info types
+    - Auto-dismiss after timeout
+    - _Requirements: 6.4_
+  - [x] 22.2 Integrate notifications throughout app
+    - Show on transaction submission
+    - Display on errors
+    - Notify on confirmations
+    - Alert on approval requests
+    - _Requirements: 6.4, 7.2_
+
+- [x] 23. Implement accessibility features
+  - [x] 23.1 Add ARIA labels and roles
+    - Label all interactive elements
+    - Add proper heading hierarchy
+    - Include skip navigation links
+    - _Requirements: All UI requirements_
+  - [x] 23.2 Ensure keyboard navigation
+    - Test all forms with keyboard only
+    - Add focus indicators
+    - Implement logical tab order
+    - _Requirements: All UI requirements_
+  - [x] 23.3 Add screen reader support
+    - Test with screen readers
+    - Add descriptive alt text
+    - Include status announcements
+    - _Requirements: All UI requirements_
+
+- [x] 24. Write backend tests
+  - [x] 24.1 Write service unit tests
+    - Test authentication service methods
+    - Test Cardano service transaction building
+    - Test payroll service batch creation
+    - Test treasury service proposal workflow
+    - Mock external dependencies (Blockfrost, database)
+    - _Requirements: All backend requirements_
+  - [x] 24.2 Write API integration tests
+    - Test all endpoints with test database
+    - Test authentication flows
+    - Test error handling
+    - Test validation logic
+    - _Requirements: All API requirements_
+  - [x] 24.3 Write indexer tests
+    - Test transaction parsing
+    - Test database updates
+    - Test event emission
+    - Mock blockchain responses
+    - _Requirements: 2.5, 6.3_
+
+- [x] 25. Write frontend tests
+  - [x] 25.1 Write component tests
+    - Test WalletConnector component
+    - Test PaymentForm validation
+    - Test PayrollTable calculations
+    - Test ApprovalFlow interactions
+    - _Requirements: All frontend requirements_
+  - [x] 25.2 Write hook tests
+    - Test wallet store actions
+    - Test auth store flows
+    - Test React Query hooks
+    - _Requirements: 1.1, 1.2, 1.3, 1.4_
+  - [x] 25.3 Write integration tests
+    - Test complete user flows
+    - Test form submissions
+    - Test API integration
+    - _Requirements: All frontend requirements_
+
+- [x] 26. Create E2E tests
+  - [x] 26.1 Setup Playwright
+    - Install and configure Playwright
+    - Setup test fixtures
+    - Create test wallets on testnet
+    - _Requirements: All requirements_
+  - [x] 26.2 Write critical flow tests
+    - Test wallet connection and authentication
+    - Test payment send and confirmation
+    - Test payroll creation and submission
+    - Test treasury proposal and approval workflow
+    - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 4.1, 4.2, 4.3, 5.1, 5.2, 5.3, 5.4_
+
+- [x] 27. Setup CI/CD pipeline
+  - [x] 27.1 Create GitHub Actions workflow
+    - Add lint and type check job
+    - Add test job for all packages
+    - Add build job
+    - Configure caching for dependencies
+    - _Requirements: All requirements_
+  - [x] 27.2 Setup automated deployments
+    - Deploy frontend to Vercel on merge to main
+    - Deploy backend to Railway on merge to main
+    - Run database migrations automatically
+    - _Requirements: All requirements_
+  - [x] 27.3 Add security scanning
+    - Integrate Snyk for dependency scanning
+    - Setup Dependabot for automated updates
+    - Add SAST scanning
+    - _Requirements: Security requirements_
+
+- [x] 28. Deploy to staging environment
+  - [x] 28.1 Setup staging infrastructure
+    - Create managed PostgreSQL database (Supabase)
+    - Setup managed Redis (Upstash)
+    - Configure Blockfrost Preview testnet API key
+    - _Requirements: All requirements_
+  - [x] 28.2 Deploy applications
+    - Deploy backend to Railway
+    - Deploy frontend to Vercel
+    - Run database migrations
+    - Verify all services healthy
+    - _Requirements: All requirements_
+  - [x] 28.3 Configure monitoring
+    - Setup Sentry for error tracking
+    - Configure logging
+    - Add health check endpoints
+    - _Requirements: All requirements_
+
+- [x] 29. Perform integration testing on staging
+  - [x] 29.1 Test with real testnet wallets
+    - Connect various wallet types (Nami, Eternl, Lace)
+    - Send test payments
+    - Create and submit payroll batches
+    - Test treasury workflows
+    - _Requirements: All requirements_
+  - [x] 29.2 Test webhook delivery
+    - Register test webhooks
+    - Verify event delivery
+    - Test retry logic
+    - _Requirements: 7.1, 7.2, 7.3_
+  - [x] 29.3 Performance testing
+    - Test with multiple concurrent users
+    - Verify response times
+    - Check database query performance
+    - _Requirements: All requirements_
+
+- [x] 30. Create documentation
+  - [x] 30.1 Write user guide
+    - Document wallet connection process
+    - Explain payment sending
+    - Guide for payroll creation
+    - Treasury management instructions
+    - _Requirements: All requirements_
+  - [x] 30.2 Write developer documentation
+    - Setup instructions for local development
+    - Architecture overview
+    - API documentation
+    - Smart contract documentation
+    - _Requirements: All requirements_
+  - [x] 30.3 Create deployment guide
+    - Production deployment steps
+    - Environment configuration
+    - Database setup
+    - Monitoring setup
+    - _Requirements: All requirements_
+
+- [x] 31. Prepare for production launch
+  - [x] 31.1 Security audit
+    - Review smart contracts for vulnerabilities
+    - Test authentication and authorization
+    - Verify input validation
+    - Check for common security issues
+    - _Requirements: All security requirements_
+  - [x] 31.2 Setup production infrastructure
+    - Configure production database with backups
+    - Setup production Redis
+    - Configure Blockfrost Mainnet API
+    - Setup CDN and DDoS protection
+    - _Requirements: All requirements_
+  - [x] 31.3 Deploy to production
+    - Deploy smart contracts to mainnet
+    - Deploy backend and frontend
+    - Run smoke tests
+    - Monitor for issues
+    - _Requirements: All requirements_

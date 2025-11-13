@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Update Steering Docs",
+  "description": "Automatically updates the steering documentation whenever files are added or removed in the project",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "**/*"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Files have been added or removed in the project. Please review the changes and update the steering documentation accordingly to reflect the current project structure and any new or removed components."
+  }
+}

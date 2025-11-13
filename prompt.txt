@@ -1,0 +1,521 @@
+==============================================
+MASTER PROMPT: BUILD CARDANOPAY
+==============================================
+
+Build a production-ready, enterprise-level decentralized payroll and remittance platform on Cardano blockchain called "CardanoPay".
+
+==============================================
+PROJECT OVERVIEW
+==============================================
+
+CardanoPay is a comprehensive DApp that enables:
+- Stablecoin-based payments and remittances (USDC, DJED, iUSD)
+- Batch payroll distribution to multiple employees
+- Multi-signature treasury wallets for business accounts
+- Scheduled and recurring payments
+- Real-time transaction tracking and notifications
+- Wallet-based authentication (CIP-30 standard)
+
+Target Users: Businesses, DAOs, and individuals needing cross-border payments, payroll management, and treasury operations on Cardano.
+
+==============================================
+ARCHITECTURE & TECH STACK
+==============================================
+
+MONOREPO STRUCTURE:
+```
+cardano-pay/
+├── contracts/          # Aiken smart contracts
+├── backend/           # Node.js API server
+├── frontend/          # Next.js application
+├── shared/            # Shared types and utilities
+├── docker/            # Docker configurations
+└── docs/              # Documentation
+```
+
+SMART CONTRACTS (Aiken):
+- Payment Escrow Validator: Lock/release funds with scheduling and multi-sig support
+- Payroll Distribution Validator: Batch payments to multiple recipients
+- Treasury Multi-sig Validator: m-of-n signature wallet with role-based permissions
+
+BACKEND (Node.js + TypeScript):
+- Framework: Express.js
+- Database: PostgreSQL with Prisma ORM
+- Cache/Sessions: Redis
+- Blockchain Integration: Lucid library
+- Blockchain API: Blockfrost (primary) with Koios fallback
+- Validation: Zod
+- Authentication: JWT with wallet signature verification
+- API Documentation: OpenAPI/Swagger
+
+FRONTEND (Next.js 14 + TypeScript):
+- Framework: Next.js 14 with App Router
+- Styling: TailwindCSS
+- Components: shadcn/ui
+- State Management: Zustand
+- Server State: React Query (TanStack Query)
+- Wallet Integration: CIP-30 standard (Nami, Eternl, Lace, Flint)
+- Charts: Recharts or Chart.js
+
+TESTING:
+- Smart Contracts: Aiken built-in testing
+- Backend: Vitest for unit/integration tests
+- Frontend: Vitest + React Testing Library
+- E2E: Playwright
+
+DEVOPS:
+- Containerization: Docker + docker-compose
+- CI/CD: GitHub Actions
+- Frontend Hosting: Vercel
+- Backend Hosting: Railway/Render/AWS
+- Monitoring: Sentry for errors, custom metrics dashboard
+- Database: Managed PostgreSQL (Supabase/Neon/AWS RDS)
+- Cache: Managed Redis (Upstash/Redis Cloud)
+
+==============================================
+CORE FEATURES & REQUIREMENTS
+==============================================
+
+1. SMART CONTRACTS (Aiken)
+
+Payment Escrow Validator:
+- Datum: { payer: Address, payee: Address, amount: Int, deadline: POSIXTime, approvers: List<Address>, status: Status }
+- Redeemer: Release | Cancel | Approve
+- Features: Immediate or scheduled payments, multi-sig approval (2-of-3, 3-of-5), cancellation with refund
+- Validation: Verify signatures, check deadlines, ensure proper fund distribution
+
+Payroll Distribution Validator:
+- Datum: { company: Address, employees: List<{address: Address, amount: Int}>, payPeriod: String, totalAmount: Int }
+- Redeemer: Distribute | Cancel
+- Features: Batch payments in single transaction, recurring schedules, multiple stablecoin support
+- Validation: Total amount matches sum of individual payments, all recipients valid
+
+Treasury Multi-sig Validator:
+- Datum: { signers: List<Address>, threshold: Int, spendingLimit: Int, roles: Map<Address, Role> }
+- Redeemer: Propose | Approve | Execute | AddSigner | RemoveSigner
+- Features: Configurable m-of-n signatures, role-based permissions, spending limits, time-locks
+- Validation: Sufficient approvals, within spending limits, valid signers
+
+2. BACKEND API
+
+Database Schema (Prisma):
+```prisma
+model User {
+  id            String   @id @default(uuid())
+  walletAddress String   @unique
+  email         String?
+  role          Role     @default(USER)
+  createdAt     DateTime @default(now())
+}
+
+model Company {
+  id              String   @id @default(uuid())
+  name            String
+  walletAddress   String   @unique
+  multiSigConfig  Json?
+  createdAt       DateTime @default(now())
+}
+
+model Employee {
+  id             String   @id @default(uuid())
+  companyId      String
+  walletAddress  String
+  salary         Decimal
+  paymentSchedule String
+  company        Company  @relation(fields: [companyId], references: [id])
+}
+
+model Transaction {
+  id        String   @id @default(uuid())
+  txHash    String   @unique
+  type      TxType
+  status    TxStatus
+  amount    Decimal
+  from      String
+  to        String
+  metadata  Json?
+  createdAt DateTime @default(now())
+}
+
+model PayrollBatch {
+  id          String   @id @default(uuid())
+  companyId   String
+  payPeriod   String
+  totalAmount Decimal
+  status      Status
+  employees   Json
+  txHash      String?
+  createdAt   DateTime @default(now())
+  company     Company  @relation(fields: [companyId], references: [id])
+}
+
+model Approval {
+  id            String   @id @default(uuid())
+  transactionId String
+  approver      String
+  status        ApprovalStatus
+  timestamp     DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  details   Json
+  timestamp DateTime @default(now())
+}
+```
+
+Core Services:
+- CardanoService: Transaction building, signing, submission using Lucid
+- BlockchainQueryService: Account queries, UTXO management via Blockfrost/Koios
+- IndexerService: Monitor smart contracts, parse transactions, update database
+- AuthService: Wallet signature verification, JWT generation, session management
+- PayrollService: Create batches, calculate totals, submit to blockchain
+- TreasuryService: Multi-sig proposal/approval workflow
+- WebhookService: Event notifications with retry logic
+
+API Endpoints:
+```
+Authentication:
+POST   /api/auth/challenge        - Get sign message challenge
+POST   /api/auth/verify           - Verify signature and get JWT
+POST   /api/auth/refresh          - Refresh access token
+POST   /api/auth/logout           - Invalidate session
+
+Payments:
+POST   /api/payments/send         - Create payment
+GET    /api/payments/:id          - Get payment details
+POST   /api/payments/:id/cancel   - Cancel pending payment
+GET    /api/payments/history      - List transactions
+POST   /api/payments/estimate     - Estimate fees
+POST   /api/payments/batch        - Create batch payment
+
+Payroll:
+POST   /api/payroll/create        - Create payroll batch
+GET    /api/payroll/:id           - Get payroll details
+POST   /api/payroll/:id/submit    - Submit to blockchain
+POST   /api/payroll/:id/approve   - Approve (multi-sig)
+GET    /api/payroll/history       - List all payrolls
+POST   /api/payroll/schedule      - Setup recurring payroll
+
+Treasury:
+POST   /api/treasury/create       - Create treasury wallet
+GET    /api/treasury/:id          - Get treasury details
+POST   /api/treasury/propose      - Propose transaction
+POST   /api/treasury/approve      - Approve proposal
+POST   /api/treasury/execute      - Execute approved transaction
+GET    /api/treasury/pending      - List pending approvals
+GET    /api/treasury/balance      - Get balance
+
+Webhooks:
+POST   /api/webhooks/register     - Register webhook
+GET    /api/webhooks              - List webhooks
+DELETE /api/webhooks/:id          - Delete webhook
+```
+
+3. FRONTEND APPLICATION
+
+Pages & Routes:
+```
+/                          - Landing page
+/login                     - Wallet connection
+/dashboard                 - Main dashboard
+/payments/send             - Send payment form
+/payments/history          - Transaction history
+/payroll                   - Payroll management
+/payroll/create            - Create payroll batch
+/treasury                  - Treasury management
+/treasury/create           - Create treasury wallet
+/settings                  - User settings
+/admin                     - Admin dashboard (role-based)
+```
+
+Key Components:
+- WalletConnector: CIP-30 wallet integration with provider selection
+- TransactionCard: Display transaction details with status
+- PaymentForm: Send payment with validation and fee estimation
+- PayrollTable: Employee list with bulk import (CSV)
+- ApprovalFlow: Multi-sig approval interface
+- TreasuryDashboard: Balance, pending approvals, transaction history
+- NotificationCenter: Real-time updates and alerts
+- AddressInput: Validate and format Cardano addresses
+- AmountInput: Currency conversion and formatting
+
+Features:
+- Responsive design (mobile, tablet, desktop)
+- Dark/light mode
+- Real-time updates via polling or WebSocket
+- Transaction status tracking with confirmations
+- CSV export for reports
+- Receipt generation (PDF)
+- Multi-language support (i18n)
+- Accessibility (WCAG 2.1 AA)
+
+4. BLOCKCHAIN INTEGRATION
+
+Lucid Setup:
+```typescript
+import { Blockfrost, Lucid } from "lucid-cardano";
+
+const lucid = await Lucid.new(
+  new Blockfrost("https://cardano-preview.blockfrost.io/api/v0", "YOUR_API_KEY"),
+  "Preview" // or "Mainnet"
+);
+```
+
+Transaction Building:
+- UTXO selection and management
+- Metadata attachment (CIP-20)
+- Multi-asset handling (ADA + stablecoins)
+- Fee calculation and optimization
+- Transaction signing (wallet or backend)
+- Submission and confirmation tracking
+
+Smart Contract Interaction:
+- Compile Aiken contracts to Plutus
+- Generate script addresses
+- Build datum and redeemer
+- Lock funds to script
+- Unlock funds with proper validation
+
+5. SECURITY REQUIREMENTS
+
+Smart Contracts:
+- Comprehensive validation logic
+- Protection against double-spending
+- Time-lock mechanisms
+- Emergency pause functionality
+- Formal verification (optional but recommended)
+
+Backend:
+- Input validation with Zod
+- SQL injection prevention (Prisma)
+- Rate limiting (per IP and per user)
+- CORS configuration
+- Helmet.js security headers
+- Environment variable protection
+- API key rotation
+- Audit logging for sensitive operations
+
+Frontend:
+- XSS prevention
+- CSRF protection
+- Secure token storage (httpOnly cookies or secure localStorage)
+- Input sanitization
+- Content Security Policy
+- Wallet signature verification before sensitive actions
+
+6. TESTING REQUIREMENTS
+
+Smart Contracts:
+- Unit tests for each validator
+- Property-based testing
+- Edge case scenarios (zero amounts, invalid addresses, expired deadlines)
+- Gas/fee optimization tests
+
+Backend:
+- Unit tests for services (80%+ coverage)
+- Integration tests for API endpoints
+- Database operation tests
+- Mock blockchain interactions
+- Authentication flow tests
+- Error handling tests
+
+Frontend:
+- Component unit tests
+- Hook tests
+- Form validation tests
+- User interaction tests
+- Accessibility tests
+
+E2E:
+- Complete user flows (login, send payment, create payroll, approve transaction)
+- Multi-browser testing
+- Mobile responsive tests
+- Error scenario handling
+
+7. DEPLOYMENT & DEVOPS
+
+Docker Setup:
+```yaml
+services:
+  backend:
+    build: ./backend
+    ports: ["3001:3001"]
+    environment:
+      DATABASE_URL: postgresql://...
+      REDIS_URL: redis://...
+      BLOCKFROST_API_KEY: ...
+  
+  frontend:
+    build: ./frontend
+    ports: ["3000:3000"]
+    environment:
+      NEXT_PUBLIC_API_URL: http://backend:3001
+  
+  postgres:
+    image: postgres:15
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+  
+  redis:
+    image: redis:7-alpine
+```
+
+CI/CD Pipeline (GitHub Actions):
+- Lint and type check on PR
+- Run all tests
+- Build Docker images
+- Deploy to staging on merge to main
+- Deploy to production on release tag
+- Automated database migrations
+- Security scanning (Snyk, Dependabot)
+
+Monitoring:
+- Error tracking (Sentry)
+- Performance monitoring (response times, throughput)
+- Blockchain transaction monitoring
+- Database query performance
+- Uptime monitoring (UptimeRobot)
+- Custom metrics dashboard
+
+8. DOCUMENTATION
+
+Required Documentation:
+- README.md: Project overview, setup instructions, architecture
+- API Documentation: OpenAPI spec with examples
+- Smart Contract Documentation: Validator logic, datum/redeemer structures
+- User Guide: How to connect wallet, send payments, create payroll
+- Developer Guide: Local setup, testing, contributing
+- Security Policy: Vulnerability reporting, audit results
+- Deployment Guide: Production deployment steps
+
+==============================================
+IMPLEMENTATION PHASES
+==============================================
+
+PHASE 1: Foundation (Week 1-2)
+- Setup monorepo structure
+- Initialize all packages (contracts, backend, frontend, shared)
+- Configure TypeScript, ESLint, Prettier
+- Setup Docker and docker-compose
+- Create basic README and documentation structure
+
+PHASE 2: Smart Contracts (Week 2-3)
+- Develop Aiken validators (escrow, payroll, treasury)
+- Write comprehensive tests
+- Compile to Plutus
+- Document contract logic
+- Deploy to testnet
+
+PHASE 3: Backend Core (Week 3-5)
+- Setup Express server with TypeScript
+- Design and implement Prisma schema
+- Implement authentication service
+- Build Cardano integration with Lucid
+- Create Blockfrost/Koios query service
+- Implement transaction indexer
+
+PHASE 4: Backend APIs (Week 5-6)
+- Implement payment endpoints
+- Implement payroll endpoints
+- Implement treasury endpoints
+- Add webhook system
+- Create API documentation
+- Write backend tests
+
+PHASE 5: Frontend Foundation (Week 6-7)
+- Setup Next.js with App Router
+- Configure TailwindCSS and shadcn/ui
+- Implement wallet connection
+- Create authentication flow
+- Build layout and navigation
+- Setup state management
+
+PHASE 6: Frontend Features (Week 7-9)
+- Build dashboard page
+- Create payment send/history pages
+- Implement payroll management
+- Build treasury interface
+- Add notification system
+- Implement responsive design
+
+PHASE 7: Testing & QA (Week 9-10)
+- Write unit tests (backend + frontend)
+- Create integration tests
+- Implement E2E tests with Playwright
+- Perform security audit
+- Fix bugs and optimize performance
+
+PHASE 8: Deployment & Launch (Week 10-12)
+- Setup production infrastructure
+- Configure CI/CD pipeline
+- Deploy to staging and test
+- Setup monitoring and alerts
+- Deploy to production (testnet first)
+- Create launch materials
+
+==============================================
+DELIVERABLES
+==============================================
+
+1. Fully functional monorepo with all packages
+2. Three Aiken smart contracts deployed to Cardano testnet
+3. Backend API with all endpoints implemented
+4. Next.js frontend with complete UI
+5. Comprehensive test suite (unit, integration, E2E)
+6. Docker configuration for local development
+7. CI/CD pipeline with GitHub Actions
+8. Complete documentation (API, user guide, developer guide)
+9. Deployed application on testnet
+10. Demo video and presentation materials
+
+==============================================
+SUCCESS CRITERIA
+==============================================
+
+- Users can connect Cardano wallets (Nami, Eternl, Lace)
+- Users can send individual payments with stablecoins
+- Businesses can create and submit payroll batches
+- Multi-sig treasury wallets function correctly
+- All transactions are tracked and indexed
+- Webhooks deliver notifications reliably
+- Application is responsive and accessible
+- Test coverage >80% for backend and frontend
+- Smart contracts pass security audit
+- Application performs well under load (100+ concurrent users)
+- Documentation is complete and clear
+
+==============================================
+GETTING STARTED
+==============================================
+
+To build this project, start with:
+
+1. Initialize the monorepo structure
+2. Setup development environment (Node.js, Deno, Docker)
+3. Create Aiken smart contracts
+4. Build backend API with blockchain integration
+5. Develop frontend with wallet connectivity
+6. Implement testing suite
+7. Setup deployment pipeline
+8. Deploy to testnet and iterate
+
+Use this prompt with AI coding assistants to generate code for each component systematically. Follow the phases sequentially for best results.
+
+==============================================
+NOTES
+==============================================
+
+- Start with testnet (Preview or PreProd) before mainnet
+- Use Blockfrost for easier development, can switch to own node later
+- Implement proper error handling throughout
+- Focus on security at every layer
+- Keep smart contracts simple and well-tested
+- Document as you build
+- Test on real Cardano testnet frequently
+- Get community feedback early
+
+==============================================
+END OF MASTER PROMPT
+==============================================

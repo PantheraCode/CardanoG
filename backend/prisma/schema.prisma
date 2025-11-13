@@ -1,0 +1,273 @@
+// Prisma schema for CardanoPay
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(uuid())
+  walletAddress String        @unique
+  email         String?
+  role          Role          @default(USER)
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  companies     Company[]
+  auditLogs     AuditLog[]
+  webhooks      Webhook[]
+
+  @@index([walletAddress])
+}
+
+enum Role {
+  USER
+  ADMIN
+  COMPANY
+}
+
+model Company {
+  id              String          @id @default(uuid())
+  name            String
+  walletAddress   String          @unique
+  multiSigConfig  Json?
+  ownerId         String
+  owner           User            @relation(fields: [ownerId], references: [id])
+  employees       Employee[]
+  payrollBatches  PayrollBatch[]
+  treasuries      Treasury[]
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([ownerId])
+  @@index([walletAddress])
+}
+
+model Employee {
+  id              String   @id @default(uuid())
+  companyId       String
+  walletAddress   String
+  name            String?
+  salary          Decimal  @db.Decimal(20, 6)
+  paymentSchedule String
+  active          Boolean  @default(true)
+  company         Company  @relation(fields: [companyId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([companyId, walletAddress])
+  @@index([companyId])
+  @@index([walletAddress])
+}
+
+model Transaction {
+  id          String        @id @default(uuid())
+  txHash      String        @unique
+  type        TxType
+  status      TxStatus
+  amount      Decimal       @db.Decimal(20, 6)
+  asset       String        @default("ADA")
+  from        String
+  to          String
+  metadata    Json?
+  blockHeight Int?
+  blockTime   DateTime?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  approvals   Approval[]
+
+  @@index([txHash])
+  @@index([from])
+  @@index([to])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum TxType {
+  PAYMENT
+  ESCROW_LOCK
+  ESCROW_RELEASE
+  PAYROLL
+  TREASURY
+}
+
+enum TxStatus {
+  PENDING
+  SUBMITTED
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+model PayrollBatch {
+  id          String     @id @default(uuid())
+  companyId   String
+  payPeriod   String
+  totalAmount Decimal    @db.Decimal(20, 6)
+  asset       String     @default("ADA")
+  status      Status
+  employees   Json       // Array of {address, amount, name}
+  txHash      String?
+  company     Company    @relation(fields: [companyId], references: [id])
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  approvals   Approval[]
+
+  @@index([companyId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum Status {
+  DRAFT
+  PENDING
+  APPROVED
+  SUBMITTED
+  CONFIRMED
+  FAILED
+  CANCELLED
+}
+
+model Treasury {
+  id             String     @id @default(uuid())
+  companyId      String
+  scriptAddress  String     @unique
+  signers        Json       // Array of {address, role}
+  threshold      Int
+  spendingLimit  Decimal?   @db.Decimal(20, 6)
+  timeWindow     Int?       // In seconds
+  company        Company    @relation(fields: [companyId], references: [id])
+  proposals      Proposal[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@index([companyId])
+  @@index([scriptAddress])
+}
+
+model Proposal {
+  id          String          @id @default(uuid())
+  treasuryId  String
+  proposer    String
+  recipient   String
+  amount      Decimal         @db.Decimal(20, 6)
+  asset       String          @default("ADA")
+  status      ProposalStatus
+  description String?
+  txHash      String?
+  treasury    Treasury        @relation(fields: [treasuryId], references: [id])
+  approvals   Approval[]
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  @@index([treasuryId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum ProposalStatus {
+  PENDING
+  APPROVED
+  EXECUTED
+  REJECTED
+  EXPIRED
+}
+
+model Approval {
+  id             String          @id @default(uuid())
+  transactionId  String?
+  payrollId      String?
+  proposalId     String?
+  approver       String
+  status         ApprovalStatus
+  signature      String?
+  timestamp      DateTime        @default(now())
+  transaction    Transaction?    @relation(fields: [transactionId], references: [id])
+  payroll        PayrollBatch?   @relation(fields: [payrollId], references: [id])
+  proposal       Proposal?       @relation(fields: [proposalId], references: [id])
+
+  @@index([transactionId])
+  @@index([payrollId])
+  @@index([proposalId])
+  @@index([approver])
+}
+
+enum ApprovalStatus {
+  APPROVED
+  REJECTED
+}
+
+model Webhook {
+  id         String            @id @default(uuid())
+  userId     String
+  url        String
+  events     String[]          // Array of event types
+  secret     String            // For HMAC signature
+  active     Boolean           @default(true)
+  user       User              @relation(fields: [userId], references: [id])
+  deliveries WebhookDelivery[]
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@index([userId])
+  @@index([active])
+}
+
+model WebhookDelivery {
+  id          String         @id @default(uuid())
+  webhookId   String
+  event       String
+  payload     Json
+  status      DeliveryStatus
+  attempts    Int            @default(0)
+  lastAttempt DateTime?
+  response    String?
+  webhook     Webhook        @relation(fields: [webhookId], references: [id])
+  createdAt   DateTime       @default(now())
+
+  @@index([webhookId])
+  @@index([status])
+  @@index([createdAt])
+}
+
+enum DeliveryStatus {
+  PENDING
+  DELIVERED
+  FAILED
+}
+
+model AuditLog {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  resource  String
+  details   Json
+  ipAddress String?
+  userAgent String?
+  user      User     @relation(fields: [userId], references: [id])
+  timestamp DateTime @default(now())
+
+  @@index([userId, timestamp])
+  @@index([action, timestamp])
+}
+
+model RecurringSchedule {
+  id          String    @id @default(uuid())
+  companyId   String
+  frequency   String    // WEEKLY, BIWEEKLY, MONTHLY
+  dayOfWeek   Int?      // For weekly
+  dayOfMonth  Int?      // For monthly
+  employees   Json      // Array of {address, amount}
+  asset       String    @default("ADA")
+  active      Boolean   @default(true)
+  nextRun     DateTime
+  lastRun     DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([companyId])
+  @@index([active, nextRun])
+}

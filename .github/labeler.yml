@@ -1,0 +1,48 @@
+# Auto-labeling configuration for pull requests
+
+backend:
+  - backend/**/*
+  - backend/*
+
+frontend:
+  - frontend/**/*
+  - frontend/*
+
+contracts:
+  - contracts/**/*
+  - contracts/*
+
+shared:
+  - shared/**/*
+  - shared/*
+
+documentation:
+  - '**/*.md'
+  - docs/**/*
+
+ci:
+  - .github/**/*
+  - .github/*
+
+dependencies:
+  - '**/package.json'
+  - '**/package-lock.json'
+
+tests:
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - '**/*.spec.ts'
+  - '**/*.spec.tsx'
+  - e2e/**/*
+
+docker:
+  - docker-compose.yml
+  - '**/Dockerfile'
+  - '**/.dockerignore'
+
+config:
+  - '**/*.config.js'
+  - '**/*.config.ts'
+  - '**/tsconfig.json'
+  - '**/.eslintrc.json'
+  - '**/.prettierrc.json'

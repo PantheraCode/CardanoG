@@ -1,0 +1,23 @@
+# Aiken build artifacts
+artifacts/
+plutus.json
+
+# Contract addresses (contains deployment-specific info)
+addresses.json
+
+# Aiken cache
+.aiken/
+
+# Node modules (if any)
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor files
+*.swp
+*.swo
+*~
+.vscode/
+.idea/

@@ -1,0 +1,44 @@
+# Snyk (https://snyk.io) policy file
+
+version: v1.25.0
+
+# Ignore specific vulnerabilities (use sparingly and document why)
+ignore: {}
+
+# Patch specific vulnerabilities
+patch: {}
+
+# Language settings
+language-settings:
+  javascript:
+    # Ignore dev dependencies in production scans
+    ignore-dev-dependencies: true
+
+# Exclude paths from scanning
+exclude:
+  # Build outputs
+  - dist/
+  - build/
+  - .next/
+  - out/
+  
+  # Dependencies
+  - node_modules/
+  
+  # Test files
+  - '**/*.test.ts'
+  - '**/*.test.tsx'
+  - '**/*.spec.ts'
+  - '**/*.spec.tsx'
+  
+  # Documentation
+  - docs/
+  - '**/*.md'
+
+# Severity threshold
+fail-on:
+  - high
+  - critical
+
+# Organization settings (configure in Snyk dashboard)
+# org: cardanopay

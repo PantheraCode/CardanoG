@@ -1,0 +1,16 @@
+{
+  "name": "@cardanopay/contracts",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aiken smart contracts for CardanoPay",
+  "scripts": {
+    "build": "aiken build",
+    "build:script": "bash scripts/build.sh",
+    "build:win": "powershell -ExecutionPolicy Bypass -File scripts/build.ps1",
+    "test": "aiken check",
+    "test:script": "bash scripts/test.sh",
+    "test:win": "powershell -ExecutionPolicy Bypass -File scripts/test.ps1",
+    "format": "aiken fmt",
+    "clean": "rm -rf artifacts plutus.json"
+  }
+}

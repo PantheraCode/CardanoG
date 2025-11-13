@@ -1,0 +1,26 @@
+{
+  "network": "preview",
+  "contracts": {
+    "escrow": {
+      "validatorHash": "REPLACE_WITH_ESCROW_VALIDATOR_HASH",
+      "scriptAddress": "REPLACE_WITH_ESCROW_SCRIPT_ADDRESS",
+      "description": "Payment escrow with scheduled releases and multi-sig approval"
+    },
+    "payroll": {
+      "validatorHash": "REPLACE_WITH_PAYROLL_VALIDATOR_HASH",
+      "scriptAddress": "REPLACE_WITH_PAYROLL_SCRIPT_ADDRESS",
+      "description": "Batch payroll distribution to multiple recipients"
+    },
+    "treasury": {
+      "validatorHash": "REPLACE_WITH_TREASURY_VALIDATOR_HASH",
+      "scriptAddress": "REPLACE_WITH_TREASURY_SCRIPT_ADDRESS",
+      "description": "Multi-signature treasury wallet with role-based permissions"
+    }
+  },
+  "deployment": {
+    "date": "YYYY-MM-DD",
+    "blockHeight": 0,
+    "txHash": "",
+    "notes": "Initial deployment to Preview testnet"
+  }
+}
