@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import { useNotificationStore } from './notification-store';
 
 // CIP-30 Wallet API types
 export interface WalletApi {
@@ -76,17 +75,21 @@ export const useWalletStore = create<WalletStore>()(
       preferredWallet: null,
 
       connect: async (walletName: string) => {
+        console.log('Connect called for wallet:', walletName);
         set({ isConnecting: true });
         try {
           const availableWallets = getAvailableWallets();
+          console.log('Available wallets:', Object.keys(availableWallets));
           const walletApi = availableWallets[walletName.toLowerCase()];
 
           if (!walletApi) {
             throw new Error(`Wallet ${walletName} not found. Please install the wallet extension.`);
           }
 
+          console.log('Enabling wallet:', walletName);
           // Enable the wallet
           const enabledApi = await walletApi.enable();
+          console.log('Wallet enabled successfully');
 
           // Get the user's address
           const usedAddresses = await enabledApi.getUsedAddresses();
@@ -110,6 +113,12 @@ export const useWalletStore = create<WalletStore>()(
             api: enabledApi,
           };
 
+          console.log('Setting wallet state:', { 
+            walletName: wallet.name, 
+            address: addressHex.substring(0, 20) + '...', 
+            balance: adaBalance 
+          });
+          
           set({
             wallet,
             address: addressHex,
@@ -119,13 +128,7 @@ export const useWalletStore = create<WalletStore>()(
             preferredWallet: walletName.toLowerCase(),
           });
 
-          // Show success notification
-          useNotificationStore.getState().addNotification(
-            'success',
-            'Wallet Connected',
-            `Successfully connected to ${walletApi.name}`,
-            5000
-          );
+          console.log('Wallet connected successfully!');
 
           // Listen for wallet disconnection
           if (typeof window !== 'undefined') {
@@ -145,21 +148,11 @@ export const useWalletStore = create<WalletStore>()(
         } catch (error) {
           console.error('Failed to connect wallet:', error);
           set({ isConnecting: false });
-
-          // Show error notification
-          useNotificationStore.getState().addNotification(
-            'error',
-            'Wallet Connection Failed',
-            error instanceof Error ? error.message : 'Failed to connect wallet. Please try again.',
-            7000
-          );
           throw error;
         }
       },
 
       disconnect: () => {
-        const wasConnected = get().isConnected;
-        
         set({
           wallet: null,
           address: null,
@@ -167,16 +160,6 @@ export const useWalletStore = create<WalletStore>()(
           isConnected: false,
           preferredWallet: null,
         });
-
-        // Show info notification only if wallet was actually connected
-        if (wasConnected) {
-          useNotificationStore.getState().addNotification(
-            'info',
-            'Wallet Disconnected',
-            'Your wallet has been disconnected.',
-            3000
-          );
-        }
       },
 
       refreshBalance: async () => {
@@ -196,21 +179,44 @@ export const useWalletStore = create<WalletStore>()(
       },
 
       autoReconnect: async () => {
-        const { preferredWallet } = get();
-        if (!preferredWallet) return;
+        const { preferredWallet, wallet, isConnecting } = get();
+        
+        console.log('Auto-reconnect called:', { preferredWallet, hasWallet: !!wallet, isConnecting });
+        
+        // Don't reconnect if already connecting or no preferred wallet
+        if (!preferredWallet || isConnecting) {
+          console.log('Skipping auto-reconnect:', { preferredWallet, isConnecting });
+          return;
+        }
+        
+        // If wallet object exists, we're already connected
+        if (wallet) {
+          console.log('Wallet already connected, skipping auto-reconnect');
+          return;
+        }
 
         try {
           const availableWallets = getAvailableWallets();
           const walletApi = availableWallets[preferredWallet];
 
-          if (!walletApi) return;
+          if (!walletApi) {
+            console.log('Wallet extension not found:', preferredWallet);
+            return;
+          }
 
           const isEnabled = await walletApi.isEnabled();
           if (isEnabled) {
+            console.log('Auto-reconnecting to wallet:', preferredWallet);
             await get().connect(preferredWallet);
+          } else {
+            console.log('Wallet not enabled:', preferredWallet);
+            // Clear preferred wallet if not enabled
+            set({ preferredWallet: null });
           }
         } catch (error) {
           console.error('Auto-reconnect failed:', error);
+          // Clear preferred wallet on error
+          set({ preferredWallet: null });
         }
       },
     }),
@@ -218,6 +224,7 @@ export const useWalletStore = create<WalletStore>()(
       name: 'wallet-storage',
       partialize: (state) => ({
         preferredWallet: state.preferredWallet,
+        // Don't persist isConnected - it will be set by autoReconnect
       }),
     }
   )

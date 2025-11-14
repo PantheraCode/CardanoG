@@ -2,7 +2,8 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { WalletConnector } from '@/components/wallet/wallet-connector';
+import { WalletConnector } from '@/components/wallet/WalletConnector';
+import { useWalletStore } from '@/stores/wallet';
 import { cn } from '@/lib/utils';
 
 const mainNavigation = [
@@ -21,6 +22,7 @@ const appNavigation = [
 
 export function Header() {
   const pathname = usePathname();
+  const isConnected = useWalletStore((state) => state.isConnected);
   const isHomePage = pathname === '/';
   const isAppPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/payments') || pathname?.startsWith('/payroll') || pathname?.startsWith('/treasury');
 
@@ -29,12 +31,17 @@ export function Header() {
       <div className="glass border border-purple-500/20 rounded-[50px] px-8 py-4 backdrop-blur-xl bg-black/40">
         <div className="flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2 group">
-            <div className="w-11 h-11 rounded-lg bg-gradient-to-br from-purple-500 to-purple-700 flex items-center justify-center glow">
-              <span className="font-display text-white font-bold text-2xl">C</span>
+          <Link href="/" className="flex items-center space-x-3 group">
+            <div className="w-11 h-11 rounded-lg flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+              <img 
+                src="/images/icons/icon.png" 
+                alt="CardanoPay Logo" 
+                className="w-full h-full object-contain"
+              />
             </div>
-            <span className="font-display text-[26px] font-bold bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent tracking-tight">
-              CardanoPay
+            <span className="font-display text-[26px] font-bold tracking-tight">
+              <span className="text-white">Cardano</span>
+              <span className="bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent">Pay</span>
             </span>
           </Link>
           
@@ -83,14 +90,14 @@ export function Header() {
           
           {/* Right Side Actions */}
           <div className="flex items-center gap-3">
-            {isHomePage ? (
+            {isConnected ? (
               <Link href="/dashboard">
-                <button className="px-7 py-3 rounded-full bg-gradient-to-r from-purple-600 to-purple-500 text-white text-[15px] font-bold hover:shadow-lg hover:shadow-purple-500/50 hover:scale-105 transition-all">
-                  Launch App
+                <button className="px-7 py-3 rounded-full border-2 border-purple-500 text-purple-400 text-[15px] font-bold hover:bg-purple-500/10 hover:scale-105 transition-all">
+                  Dashboard
                 </button>
               </Link>
             ) : (
-              <WalletConnector />
+              <WalletConnector showIcon={isHomePage} />
             )}
           </div>
         </div>

@@ -7,11 +7,12 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select } from '@/components/ui/select';
-import { HexPattern } from '@/components/ui/background-effects';
+import { BackgroundOrbs } from '@/components/ui/orbs';
 import { Icons } from '@/components/ui/icons';
+import { DashboardLayout } from '@/components/layout/dashboard-layout';
 
 export default function PaymentsPage() {
-  const { isConnected, balance } = useWalletStore();
+  const { balance } = useWalletStore();
   const balanceAda = balance?.ada || '0.000000';
   
   const [recipient, setRecipient] = useState('');
@@ -55,37 +56,15 @@ export default function PaymentsPage() {
     }
   };
 
-  if (!isConnected) {
-    return (
-      <div className="min-h-screen bg-black text-white relative overflow-hidden">
-        <HexPattern />
-        <div className="absolute inset-0 bg-gradient-to-b from-black via-purple-950/10 to-black pointer-events-none" />
-        <div className="container max-w-2xl py-16 relative z-10">
-          <Card className="glass p-12 text-center hover:glass-strong transition-all">
-            <div className="w-20 h-20 rounded-full glass-strong mx-auto mb-6 flex items-center justify-center">
-              <Icons.Wallet className="w-10 h-10 text-purple-400" />
-            </div>
-            <h2 className="font-display text-3xl font-bold mb-4 text-white tracking-tight">Connect Your Wallet</h2>
-            <p className="text-gray-400 text-lg">
-              Please connect your Cardano wallet using the button in the header to send payments
-            </p>
-          </Card>
-        </div>
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-black text-white relative overflow-hidden">
-      <HexPattern />
-      
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black via-purple-950/10 to-black pointer-events-none" />
-      
-      <div className="container max-w-3xl py-16 relative z-10 space-y-8">
+    <DashboardLayout>
+      <div className="min-h-screen bg-black text-white relative overflow-hidden">
+        <BackgroundOrbs />
+        
+        <div className="container max-w-3xl py-16 px-8 relative z-10 space-y-8">
         {/* Header */}
         <div className="space-y-4">
-          <h1 className="font-display text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-400 via-purple-500 to-purple-600 bg-clip-text text-transparent tracking-tighter">
+          <h1 className="font-display text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-400 via-purple-500 to-purple-600 bg-clip-text text-transparent tracking-tight">
             Send Payment
           </h1>
           <p className="text-xl text-gray-400 leading-relaxed">
@@ -94,7 +73,7 @@ export default function PaymentsPage() {
         </div>
 
         {/* Payment Form */}
-        <Card className="glass p-8 hover:glass-strong transition-all">
+        <Card className="bg-transparent border border-purple-500/20 p-8 hover:border-purple-500/40 hover:bg-purple-500/5 transition-all">
           <form onSubmit={handleSubmit} className="space-y-8">
             {/* Recipient Address */}
             <div className="space-y-3">
@@ -148,7 +127,7 @@ export default function PaymentsPage() {
             </div>
 
             {/* Fee Estimate */}
-            <div className="glass-strong p-6 rounded-xl space-y-4">
+            <div className="bg-purple-600/10 border border-purple-500/30 p-6 rounded-xl space-y-4">
               <div className="flex justify-between text-base">
                 <span className="text-gray-400">Amount</span>
                 <span className="font-semibold text-white">{amount || '0'} {asset}</span>
@@ -190,7 +169,7 @@ export default function PaymentsPage() {
             {/* Submit Button */}
             <Button
               type="submit"
-              className="w-full bg-purple-600 hover:bg-purple-700 text-white h-14 text-lg font-semibold glow hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+              className="w-full bg-purple-600 hover:bg-purple-700 text-white h-14 text-lg font-semibold hover:scale-105 transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
               disabled={isSubmitting || !recipient || !amount}
             >
               {isSubmitting ? (
@@ -209,7 +188,7 @@ export default function PaymentsPage() {
         </Card>
 
         {/* Info Card */}
-        <Card className="glass p-8 hover:glass-strong transition-all">
+        <Card className="bg-transparent border border-purple-500/20 p-8 hover:border-purple-500/40 hover:bg-purple-500/5 transition-all">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center flex-shrink-0">
               <Icons.Sparkles className="w-6 h-6 text-purple-400" />
@@ -241,7 +220,8 @@ export default function PaymentsPage() {
             </div>
           </div>
         </Card>
+        </div>
       </div>
-    </div>
+    </DashboardLayout>
   );
 }
