@@ -44,6 +44,8 @@
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",
     "docker:logs": "docker-compose logs -f",
+    "testnet:setup": "node scripts/setup-testnet.js",
+    "testnet:test": "node scripts/test-testnet-connection.js",
     "security:audit": "bash scripts/security-audit.sh",
     "deploy:production": "bash scripts/deploy-production.sh",
     "rollback:production": "bash scripts/rollback-production.sh",

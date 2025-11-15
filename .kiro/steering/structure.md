@@ -1,231 +1,191 @@
----
-inclusion: always
----
-
 # Project Structure
 
 ## Monorepo Organization
 
-CardanoPay uses npm workspaces with four main packages:
-
 ```
 cardanopay/
 ├── contracts/          # Aiken smart contracts
-├── backend/           # Node.js/Express API server
-├── frontend/          # Next.js 14 web application
-├── shared/            # Shared TypeScript types and utilities
-├── node_modules/      # Root dependencies
-├── package.json       # Root workspace configuration
-├── tsconfig.json      # Base TypeScript config
-└── docker-compose.yml # Development services
+├── backend/           # Express API server
+├── frontend/          # Next.js application
+├── shared/            # Shared TypeScript code
+├── e2e/              # Playwright E2E tests
+├── scripts/          # Deployment and utility scripts
+└── docs/             # Documentation
 ```
 
 ## Contracts Package
 
 ```
 contracts/
-├── validators/        # Aiken smart contract validators
-│   ├── escrow.ak
-│   ├── payroll.ak
-│   └── treasury.ak
-├── lib/              # Shared Aiken types
-│   └── types.ak
-├── scripts/          # Build and test scripts
-├── aiken.toml        # Aiken configuration
-└── plutus.json       # Compiled output (generated)
+├── validators/       # Aiken smart contract validators
+├── lib/             # Shared Aiken modules
+├── scripts/         # Build and deployment scripts
+└── aiken.toml       # Aiken project configuration
 ```
 
-**Purpose**: Plutus V2 smart contracts for escrow, payroll, and treasury functionality.
+**Purpose**: Plutus V2 smart contracts for escrow, payroll, and treasury operations.
 
 ## Backend Package
 
 ```
 backend/
 ├── src/
-│   ├── routes/           # Express route handlers
-│   ├── services/         # Business logic layer
-│   │   ├── cardano.service.ts    # Blockchain interactions
-│   │   ├── indexer.service.ts    # Transaction monitoring
-│   │   ├── auth.service.ts       # Authentication
-│   │   ├── payment.service.ts    # Payment processing
-│   │   ├── payroll.service.ts    # Payroll management
-│   │   ├── treasury.service.ts   # Treasury operations
-│   │   └── webhook.service.ts    # Webhook delivery
-│   ├── middleware/       # Express middleware
-│   │   ├── auth.middleware.ts    # JWT validation
-│   │   └── audit.middleware.ts   # Audit logging
-│   ├── workers/          # Background workers
-│   │   └── webhook-delivery.worker.ts
-│   ├── jobs/            # Scheduled jobs
-│   │   └── payroll-processor.job.ts
-│   ├── cache/           # Redis caching
-│   │   ├── cache.service.ts
-│   │   └── session.service.ts
-│   ├── config/          # Configuration
-│   ├── app.ts           # Express app setup
-│   └── index.ts         # Entry point
+│   ├── routes/          # API route handlers (*.routes.ts)
+│   ├── services/        # Business logic (*.service.ts)
+│   ├── middleware/      # Express middleware
+│   ├── config/          # Configuration modules
+│   ├── db/             # Database connection (Prisma)
+│   ├── cache/          # Redis caching layer
+│   ├── jobs/           # Background job processors
+│   ├── workers/        # Worker processes (webhooks)
+│   ├── app.ts          # Express app setup
+│   └── index.ts        # Server entry point
 ├── prisma/
-│   └── schema.prisma    # Database schema
-├── dist/                # Compiled output (generated)
-├── .env.example         # Environment template
-└── vitest.config.ts     # Test configuration
+│   └── schema.prisma   # Database schema
+└── dist/              # Compiled JavaScript output
 ```
 
-**Architecture Patterns**:
-- **Service Layer**: Business logic isolated in services
-- **Route Handlers**: Thin controllers delegating to services
-- **Middleware**: Authentication, validation, audit logging
-- **Workers**: Background processing for webhooks
-- **Jobs**: Scheduled tasks for recurring payroll
+**Architecture**:
+- **Routes**: Define API endpoints, delegate to services
+- **Services**: Contain business logic, interact with database and blockchain
+- **Middleware**: Authentication, logging, error handling, CORS
+- **Tests**: Co-located with source files (*.test.ts)
 
-**Key Services**:
-- `cardano.service.ts`: Lucid integration, transaction building, UTXO management
-- `indexer.service.ts`: Transaction monitoring and status updates
-- `auth.service.ts`: Wallet authentication and JWT management
-- `webhook.service.ts`: Event notifications with retry logic
+**Key Patterns**:
+- Service layer pattern for business logic separation
+- Middleware chain for request processing
+- Prisma for type-safe database access
+- Redis for caching and session management
 
 ## Frontend Package
 
 ```
 frontend/
-├── app/                 # Next.js 14 App Router
-│   ├── layout.tsx       # Root layout
-│   ├── page.tsx         # Home page
-│   ├── dashboard/       # Dashboard routes
-│   ├── payments/        # Payment routes
-│   ├── payroll/         # Payroll routes
-│   └── treasury/        # Treasury routes
-├── components/          # React components
-├── hooks/              # Custom React hooks
-├── lib/                # Utilities and helpers
-├── styles/             # Global styles
-├── public/             # Static assets
-├── .next/              # Build output (generated)
-└── next.config.js      # Next.js configuration
+├── app/                    # Next.js App Router
+│   ├── layout.tsx         # Root layout with providers
+│   ├── page.tsx           # Landing page
+│   ├── dashboard/         # Dashboard pages
+│   ├── payments/          # Payment pages
+│   ├── payroll/           # Payroll pages
+│   ├── treasury/          # Treasury pages
+│   └── api/              # API routes (if any)
+├── components/
+│   ├── ui/               # Reusable UI components (buttons, dialogs, etc.)
+│   ├── layout/           # Layout components (header, footer, sidebar)
+│   ├── wallet/           # Wallet connection components
+│   ├── dashboard/        # Dashboard-specific components
+│   ├── payments/         # Payment-specific components
+│   ├── payroll/          # Payroll-specific components
+│   ├── treasury/         # Treasury-specific components
+│   └── providers/        # React context providers
+├── stores/               # Zustand state stores
+│   ├── wallet-store.ts   # Wallet connection state
+│   ├── auth-store.ts     # Authentication state
+│   ├── notification-store.ts  # Toast notifications
+│   └── transaction-store.ts   # Transaction tracking
+├── hooks/                # Custom React hooks
+│   ├── use-wallet-auth.ts     # Wallet authentication
+│   ├── use-payment.ts         # Payment operations
+│   ├── use-payroll.ts         # Payroll operations
+│   ├── use-treasury.ts        # Treasury operations
+│   └── use-transactions.ts    # Transaction queries
+├── lib/                  # Utility libraries
+│   ├── api-client.ts     # Backend API client
+│   ├── cardano.ts        # Cardano wallet integration
+│   ├── query-client.ts   # TanStack Query setup
+│   └── utils.ts          # Helper functions
+└── __tests__/           # Test files
 ```
 
-**Architecture Patterns**:
+**Architecture**:
 - **App Router**: File-based routing with layouts
-- **Server Components**: Default for data fetching
-- **Client Components**: Interactive UI with 'use client'
-- **State Management**: Zustand for global state
-- **Data Fetching**: TanStack Query for server state
+- **Component Organization**: By feature and reusability
+- **State Management**: Zustand for client state, React Query for server state
+- **Styling**: TailwindCSS with component variants (CVA)
+- **Path Aliases**: `@/*` resolves to frontend root
+
+**Key Patterns**:
+- Server and client components (React Server Components)
+- Custom hooks for data fetching and mutations
+- Provider pattern for global state (wallet, auth, theme)
+- Optimistic updates for better UX
+- Co-located tests with stores and hooks
 
 ## Shared Package
 
 ```
 shared/
 ├── src/
-│   ├── types/          # TypeScript type definitions
-│   │   ├── cardano.ts      # Blockchain types
-│   │   ├── datum.ts        # Smart contract datums
-│   │   ├── redeemer.ts     # Smart contract redeemers
-│   │   └── api.ts          # API contracts
-│   └── utils/          # Shared utilities
-├── dist/               # Compiled output (generated)
-└── tsconfig.json       # TypeScript config
+│   ├── types/          # Shared TypeScript types
+│   ├── schemas/        # Zod validation schemas
+│   └── utils/          # Shared utility functions
+└── dist/              # Compiled output
 ```
 
-**Purpose**: Type safety across backend and frontend with shared definitions.
+**Purpose**: Code shared between backend and frontend (types, validation, utilities).
+
+## E2E Tests
+
+```
+e2e/
+├── fixtures/          # Test data and helpers
+├── utils/            # Test utilities
+├── staging/          # Staging environment tests
+├── *.spec.ts         # Test specifications
+└── staging-integration.config.ts
+```
+
+**Organization**: Tests organized by feature (payment, payroll, treasury, wallet).
+
+## Scripts
+
+```
+scripts/
+├── setup-testnet.js           # Interactive testnet setup
+├── test-testnet-connection.js # Verify Blockfrost connection
+├── deploy-production.sh       # Production deployment
+├── security-audit.sh          # Security scanning
+└── *.ps1                     # Windows PowerShell versions
+```
 
 ## Configuration Files
 
-### Root Level
-
-- `.editorconfig`: Editor configuration
-- `.eslintrc.json`: ESLint rules for all packages
-- `.prettierrc.json`: Prettier formatting rules
-- `.prettierignore`: Files to exclude from formatting
-- `.gitignore`: Git ignore patterns
-- `.nvmrc`: Node version specification
-- `tsconfig.json`: Base TypeScript configuration
-- `docker-compose.yml`: PostgreSQL and Redis services
-
-### Backend Specific
-
-- `backend/.env`: Environment variables (not committed)
-- `backend/.env.example`: Environment template
-- `backend/.env.test`: Test environment variables
-- `backend/tsconfig.json`: Extends root config
-- `backend/vitest.config.ts`: Test configuration
-- `backend/prisma/schema.prisma`: Database schema
-
-### Frontend Specific
-
-- `frontend/.env.local`: Environment variables (not committed)
-- `frontend/.env.example`: Environment template
-- `frontend/tsconfig.json`: Extends root config with Next.js settings
-- `frontend/next.config.js`: Next.js configuration
-- `frontend/tailwind.config.ts`: TailwindCSS configuration
-- `frontend/postcss.config.js`: PostCSS configuration
-
-### Contracts Specific
-
-- `contracts/aiken.toml`: Aiken project configuration
-- `contracts/addresses.example.json`: Contract address template
+- `.editorconfig` - Editor settings
+- `.prettierrc.json` - Code formatting rules
+- `.eslintrc.json` - Linting rules
+- `tsconfig.json` - Root TypeScript config (extended by packages)
+- `playwright.config.ts` - E2E test configuration
+- `docker-compose.yml` - Local development services
 
 ## Naming Conventions
 
-### Files
+- **Files**: kebab-case (e.g., `wallet-store.ts`, `use-payment.ts`)
+- **Components**: PascalCase files and exports (e.g., `WalletConnector.tsx`)
+- **Tests**: Co-located with source, suffix `.test.ts` or `.spec.ts`
+- **Types**: PascalCase (e.g., `PaymentRequest`, `WalletState`)
+- **Functions**: camelCase (e.g., `connectWallet`, `processPayment`)
+- **Constants**: UPPER_SNAKE_CASE (e.g., `API_BASE_URL`)
 
-- **Routes**: `*.routes.ts` (e.g., `payment.routes.ts`)
-- **Services**: `*.service.ts` (e.g., `cardano.service.ts`)
-- **Middleware**: `*.middleware.ts` (e.g., `auth.middleware.ts`)
-- **Workers**: `*.worker.ts` (e.g., `webhook-delivery.worker.ts`)
-- **Jobs**: `*.job.ts` (e.g., `payroll-processor.job.ts`)
-- **Tests**: `*.test.ts` or `*.test.tsx` (co-located with source)
-- **Types**: `*.types.ts` or in `types/` directory
-- **Aiken**: `*.ak` for validators and libraries
+## Import Patterns
 
-### Code
+### Backend
+```typescript
+// Absolute imports from src root
+import { authMiddleware } from './middleware';
+import { prisma } from './db';
+```
 
-- **Variables/Functions**: camelCase
-- **Classes/Types**: PascalCase
-- **Constants**: UPPER_SNAKE_CASE
-- **Private Methods**: Prefix with `private` keyword
-- **Unused Variables**: Prefix with `_` to avoid lint errors
+### Frontend
+```typescript
+// Path aliases
+import { Button } from '@/components/ui/button';
+import { useWallet } from '@/stores/wallet-store';
+import { apiClient } from '@/lib/api-client';
+```
 
-## Database Schema (Prisma)
+## Testing Strategy
 
-Key models:
-- `User`: Wallet-based user accounts
-- `Company`: Business entities with multi-sig config
-- `Employee`: Payroll recipients
-- `Transaction`: Blockchain transaction records
-- `PayrollBatch`: Batch payment records
-- `Treasury`: Multi-sig wallet configurations
-- `Proposal`: Treasury spending proposals
-- `Approval`: Multi-sig approvals
-- `Webhook`: Webhook subscriptions
-- `WebhookDelivery`: Webhook delivery attempts
-- `AuditLog`: Security audit trail
-- `RecurringSchedule`: Scheduled payroll
-
-## Documentation
-
-Implementation documentation in backend:
-- `SETUP.md`: Initial setup guide
-- `QUICK_START.md`: Quick start guide
-- `IMPLEMENTATION_SUMMARY.md`: Overall implementation summary
-- `CARDANO_SERVICE_IMPLEMENTATION.md`: Blockchain service details
-- `INDEXER_IMPLEMENTATION.md`: Transaction indexer details
-- `ESCROW_API_IMPLEMENTATION.md`: Escrow API details
-- `PAYROLL_IMPLEMENTATION.md`: Payroll system details
-- `TREASURY_IMPLEMENTATION.md`: Treasury management details
-- `WEBHOOK_IMPLEMENTATION.md`: Webhook system details
-- `AUDIT_LOGGING_IMPLEMENTATION.md`: Audit logging details
-
-Contracts documentation:
-- `DEPLOYMENT.md`: Contract deployment guide
-- `CONTRACTS_SUMMARY.md`: Contract overview
-
-## Development Workflow
-
-1. **Start Services**: `npm run docker:up` (PostgreSQL, Redis)
-2. **Install Dependencies**: `npm install`
-3. **Database Setup**: `cd backend && npm run prisma:migrate`
-4. **Start Dev Servers**: `npm run dev` (backend + frontend)
-5. **Run Tests**: `npm run test` (all packages)
-6. **Build Contracts**: `cd contracts && npm run build`
-7. **Format Code**: `npm run format`
-8. **Lint Code**: `npm run lint`
+- **Unit Tests**: Co-located with source files, test individual functions/components
+- **Integration Tests**: Test API routes and service interactions
+- **E2E Tests**: Test complete user flows with Playwright
+- **Test Files**: Use `.test.ts` for unit/integration, `.spec.ts` for E2E

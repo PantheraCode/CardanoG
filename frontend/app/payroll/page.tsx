@@ -13,7 +13,7 @@ export default function PayrollPage() {
       <div className="min-h-screen bg-black text-white relative overflow-hidden">
         <BackgroundOrbs />
         
-        <div className="container max-w-7xl py-16 px-8 relative z-10 space-y-8">
+        <div className="max-w-7xl mx-auto py-16 px-8 relative z-10 space-y-8">
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
           <div className="space-y-4">

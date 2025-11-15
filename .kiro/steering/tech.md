@@ -1,194 +1,142 @@
----
-inclusion: always
----
-
 # Technology Stack
+
+## Monorepo Structure
+
+This is a **npm workspaces** monorepo with four packages:
+- `contracts/` - Aiken smart contracts
+- `backend/` - Node.js/Express API server
+- `frontend/` - Next.js 14 web application
+- `shared/` - Shared TypeScript types and utilities
+
+## Core Technologies
+
+### Smart Contracts
+- **Language**: Aiken (Plutus V2)
+- **Validators**: Escrow, payroll, and treasury contracts
+- **Build**: `aiken build` and `aiken check`
+
+### Backend
+- **Runtime**: Node.js 18+
+- **Framework**: Express.js
+- **Language**: TypeScript (strict mode)
+- **Database**: PostgreSQL with Prisma ORM
+- **Cache**: Redis for sessions and caching
+- **Blockchain**: Lucid/Mesh SDK for Cardano transactions
+- **API Access**: Blockfrost for blockchain data
+- **Testing**: Vitest with node environment
+- **Validation**: Zod schemas
+
+### Frontend
+- **Framework**: Next.js 14 with App Router
+- **UI Library**: React 19
+- **Language**: TypeScript (strict mode)
+- **Styling**: TailwindCSS with custom design system
+- **State Management**: Zustand stores
+- **Data Fetching**: TanStack Query (React Query)
+- **Testing**: Vitest with jsdom + React Testing Library
+- **Path Aliases**: `@/*` maps to frontend root
+
+### E2E Testing
+- **Framework**: Playwright
+- **Environments**: Local, staging, production smoke tests
 
 ## Build System
 
-- **Monorepo**: npm workspaces managing 4 packages (contracts, backend, frontend, shared)
-- **Node.js**: v18+ required
-- **Package Manager**: npm v9+
-- **TypeScript**: v5.3.3 across all packages
+### TypeScript Configuration
+- **Target**: ES2022
+- **Module**: CommonJS (backend), ESNext (frontend)
+- **Strict Mode**: Enabled across all packages
+- **Project References**: Used for workspace dependencies
+- **Incremental Builds**: Enabled with composite projects
 
-## Smart Contracts
-
-- **Language**: Aiken (Plutus V2)
-- **Compiler**: Aiken v1.0.28-alpha+
-- **Output**: plutus.json with compiled validators
-
-## Backend Stack
-
-- **Runtime**: Node.js with Express
-- **Language**: TypeScript with strict mode
-- **Database**: PostgreSQL with Prisma ORM
-- **Cache**: Redis for sessions and caching
-- **Blockchain**: Lucid library with Blockfrost provider
-- **Testing**: Vitest with supertest
-- **Dev Server**: tsx watch mode
-
-### Backend Dependencies
-
-- `lucid-cardano`: Cardano transaction building
-- `@blockfrost/blockfrost-js`: Blockchain data provider
-- `@prisma/client`: Database ORM
-- `redis`: Caching and sessions
-- `express`: HTTP server
-- `jsonwebtoken`: Authentication
-- `zod`: Runtime validation
-- `helmet`: Security headers
-- `cors`: CORS handling
-
-## Frontend Stack
-
-- **Framework**: Next.js 14 (App Router)
-- **UI Library**: React 18
-- **Language**: TypeScript
-- **Styling**: TailwindCSS with PostCSS
-- **State Management**: Zustand
-- **Data Fetching**: TanStack Query (React Query)
-- **Testing**: Vitest with React Testing Library
-
-## Shared Package
-
-- **Purpose**: Shared TypeScript types and utilities
-- **Exports**: Type definitions for datums, redeemers, API contracts
-- **Referenced by**: Backend and frontend via workspace references
-
-## Development Infrastructure
-
-- **Docker Compose**: PostgreSQL and Redis services
-- **Concurrently**: Parallel dev server execution
+### Code Quality
+- **Linter**: ESLint with TypeScript plugin
+- **Formatter**: Prettier (2 spaces, single quotes, 100 char width)
+- **Pre-commit**: Format checking recommended
 
 ## Common Commands
 
-### Root Level
-
+### Development
 ```bash
-# Install all dependencies
-npm install
-
-# Start all dev servers (backend + frontend)
-npm run dev
-
-# Build all packages
-npm run build
-
-# Run all tests
-npm run test
-
-# Lint all code
-npm run lint
-
-# Format all code
-npm run format
-
-# Start Docker services (PostgreSQL, Redis)
-npm run docker:up
-
-# Stop Docker services
-npm run docker:down
+npm run dev                 # Start backend + frontend concurrently
+npm run dev:backend         # Backend only (port 3001)
+npm run dev:frontend        # Frontend only (port 3000)
+npm run docker:up           # Start PostgreSQL + Redis
 ```
 
-### Backend Specific
-
+### Building
 ```bash
-# Start backend dev server
-npm run dev:backend
-# or: cd backend && npm run dev
-
-# Build backend
-npm run build:backend
-
-# Run backend tests
-npm run test:backend
-
-# Database migrations
-cd backend && npm run prisma:migrate
-
-# Generate Prisma client
-cd backend && npm run prisma:generate
-
-# Open Prisma Studio
-cd backend && npm run prisma:studio
+npm run build               # Build all workspaces
+npm run build:contracts     # Compile Aiken contracts
+npm run build:backend       # Compile backend TypeScript
+npm run build:frontend      # Build Next.js production bundle
 ```
 
-### Frontend Specific
-
+### Testing
 ```bash
-# Start frontend dev server
-npm run dev:frontend
-# or: cd frontend && npm run dev
-
-# Build frontend
-npm run build:frontend
-
-# Run frontend tests
-npm run test:frontend
+npm run test                # Run all workspace tests
+npm run test:backend        # Backend unit tests (Vitest)
+npm run test:frontend       # Frontend unit tests (Vitest)
+npm run test:e2e            # Playwright E2E tests
+npm run test:staging        # Staging integration tests
 ```
 
-### Contracts Specific
-
+### Database
 ```bash
-# Build contracts
-cd contracts && npm run build
-
-# Test contracts
-cd contracts && npm run test
-
-# Format Aiken code
-cd contracts && npm run format
+cd backend
+npm run prisma:generate     # Generate Prisma client
+npm run prisma:migrate      # Run migrations
+npm run prisma:studio       # Open Prisma Studio GUI
 ```
 
-## Code Style
+### Code Quality
+```bash
+npm run lint                # Lint all workspaces
+npm run format              # Format with Prettier
+npm run format:check        # Check formatting
+```
 
-### Prettier Configuration
-
-- **Semi**: true
-- **Single Quotes**: true
-- **Print Width**: 100
-- **Tab Width**: 2 spaces
-- **Trailing Comma**: ES5
-- **Arrow Parens**: always
-- **End of Line**: LF
-
-### ESLint Rules
-
-- TypeScript recommended rules
-- `@typescript-eslint/no-explicit-any`: warn
-- Unused vars with `_` prefix ignored
-- ES2022 environment
-
-## Testing Conventions
-
-- **Framework**: Vitest for all packages
-- **Test Files**: `*.test.ts` or `*.test.tsx`
-- **Coverage**: v8 provider with text/json/html reporters
-- **Environment**: Node for backend, jsdom for frontend
-- **Test Env**: `.env.test` for backend test configuration
+### Testnet Setup
+```bash
+npm run testnet:setup       # Interactive testnet configuration
+npm run testnet:test        # Verify Blockfrost connection
+```
 
 ## Environment Variables
 
 ### Backend (.env)
-
-- `DATABASE_URL`: PostgreSQL connection string
-- `REDIS_URL`: Redis connection string
-- `JWT_SECRET`: JWT signing secret
-- `BLOCKFROST_API_KEY`: Blockfrost API key
-- `BLOCKFROST_NETWORK`: preview/preprod/mainnet
-- `PORT`: Server port (default 3001)
-- `CORS_ORIGIN`: Allowed CORS origins
+- `DATABASE_URL` - PostgreSQL connection string
+- `REDIS_URL` - Redis connection string
+- `BLOCKFROST_API_KEY` - Cardano API key (preview/mainnet)
+- `BLOCKFROST_NETWORK` - Network selection (preview/mainnet)
+- `JWT_SECRET` - Authentication secret (32+ chars)
+- `CORS_ORIGIN` - Frontend URL for CORS
 
 ### Frontend (.env.local)
+- `NEXT_PUBLIC_API_URL` - Backend API endpoint
+- `NEXT_PUBLIC_NETWORK` - Cardano network (preview/mainnet)
 
-- `NEXT_PUBLIC_API_URL`: Backend API URL
-- `NEXT_PUBLIC_NETWORK`: Cardano network
+## Key Dependencies
 
-## TypeScript Configuration
+### Backend
+- `@blockfrost/blockfrost-js` - Blockchain API client
+- `@meshsdk/core` - Cardano transaction building
+- `@prisma/client` - Database ORM
+- `express` - Web framework
+- `redis` - Caching layer
+- `jsonwebtoken` - JWT authentication
+- `zod` - Schema validation
 
-- **Strict Mode**: Enabled
-- **Target**: ES2022
-- **Module**: ESNext (frontend), CommonJS (backend)
-- **Composite**: true (for project references)
-- **Path Aliases**: `@/*` for frontend src
-- **Project References**: Shared package referenced by backend and frontend
+### Frontend
+- `next` - React framework
+- `@tanstack/react-query` - Server state management
+- `zustand` - Client state management
+- `lucide-react` - Icon library
+- `tailwindcss` - Utility-first CSS
+- `next-themes` - Dark mode support
+
+## Docker Services
+
+```bash
+docker-compose up -d        # PostgreSQL (5432) + Redis (6379)
+```

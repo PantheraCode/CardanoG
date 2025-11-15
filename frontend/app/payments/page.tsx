@@ -61,7 +61,7 @@ export default function PaymentsPage() {
       <div className="min-h-screen bg-black text-white relative overflow-hidden">
         <BackgroundOrbs />
         
-        <div className="container max-w-3xl py-16 px-8 relative z-10 space-y-8">
+        <div className="max-w-3xl mx-auto py-16 px-8 relative z-10 space-y-8">
         {/* Header */}
         <div className="space-y-4">
           <h1 className="font-display text-5xl md:text-6xl font-bold bg-gradient-to-r from-purple-400 via-purple-500 to-purple-600 bg-clip-text text-transparent tracking-tight">

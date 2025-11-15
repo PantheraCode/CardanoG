@@ -43,7 +43,7 @@ export default function DashboardPage() {
       <div className="min-h-screen bg-black text-white relative overflow-hidden">
         <BackgroundOrbs />
         
-        <div className="container py-12 px-8 relative z-10 space-y-10">
+        <div className="max-w-7xl mx-auto py-12 px-8 relative z-10 space-y-10">
           {/* Welcome Header */}
           <div className="space-y-2 animate-in fade-in slide-in-from-bottom-4 duration-700">
             <p className="text-gray-400 text-lg">Hi {wallet?.name || 'Cardano'} User</p>

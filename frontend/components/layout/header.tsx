@@ -27,7 +27,10 @@ export function Header() {
   const isAppPage = pathname?.startsWith('/dashboard') || pathname?.startsWith('/payments') || pathname?.startsWith('/payroll') || pathname?.startsWith('/treasury');
 
   return (
-    <header className="fixed top-6 left-1/2 -translate-x-1/2 z-50 w-[95%] max-w-7xl">
+    <header className={cn(
+      "fixed top-6 z-50 w-[95%] max-w-7xl transition-all duration-300",
+      isAppPage ? "left-[calc(50%+144px)] -translate-x-1/2" : "left-1/2 -translate-x-1/2"
+    )}>
       <div className="glass border border-purple-500/20 rounded-[50px] px-8 py-4 backdrop-blur-xl bg-black/40">
         <div className="flex items-center justify-between">
           {/* Logo */}

@@ -6,11 +6,16 @@ import { WalletProvider } from '@/components/providers/wallet-provider';
 import { NotificationContainer } from '@/components/ui/notification';
 import { SkipNav } from '@/components/layout/skip-nav';
 import { KeyboardShortcuts } from '@/components/layout/keyboard-shortcuts';
-import { Header } from '@/components/layout/header';
+import { ConditionalHeader } from '@/components/layout/conditional-header';
 
 export const metadata: Metadata = {
   title: 'CardanoPay',
   description: 'Enterprise-level decentralized payroll and remittance platform on Cardano',
+  icons: {
+    icon: '/images/icons/icon.png',
+    shortcut: '/images/icons/icon.png',
+    apple: '/images/icons/icon.png',
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -22,7 +27,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <QueryProvider>
             <WalletProvider>
               <div id="main-content">
-                <Header />
+                <ConditionalHeader />
                 {children}
               </div>
               <NotificationContainer />

@@ -37,7 +37,7 @@ const notificationStyles: Record<
 function NotificationItem({ notification }: { notification: Notification }) {
   const { removeNotification } = useNotificationStore();
   const styles = notificationStyles[notification.type];
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
 
   // Auto-dismiss after duration
   useEffect(() => {

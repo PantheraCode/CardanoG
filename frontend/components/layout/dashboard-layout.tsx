@@ -18,6 +18,7 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
   const { isConnected, wallet, preferredWallet, autoReconnect } = useWalletStore();
   const [isLoading, setIsLoading] = useState(true);
   const [mounted, setMounted] = useState(false);
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -74,8 +75,11 @@ export function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <Sidebar />
-      <main className="min-h-screen">
+      <Sidebar onCollapseChange={setIsCollapsed} />
+      <main 
+        className="min-h-screen transition-all duration-300"
+        style={{ marginLeft: isCollapsed ? '5rem' : '18rem' }}
+      >
         {children}
       </main>
     </div>
