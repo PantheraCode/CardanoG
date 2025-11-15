@@ -19,7 +19,7 @@
   "dependencies": {
     "@blockfrost/blockfrost-js": "^6.0.0",
     "@cardanopay/shared": "*",
-    "@prisma/client": "^5.9.1",
+    "@prisma/client": "^6.19.0",
     "axios": "^1.13.2",
     "cors": "^2.8.5",
     "dotenv": "^16.4.1",
