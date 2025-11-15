@@ -1,274 +1,157 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useTransactions, TransactionStatus, TransactionType } from '@/hooks/use-transactions';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Icons } from '@/components/ui/icons';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
-import { Label } from '@/components/ui/label';
 
-const STATUS_COLORS = {
-  PENDING: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-  SUBMITTED: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-  CONFIRMED: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-  FAILED: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-  CANCELLED: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
-};
+interface Transaction {
+  id: string;
+  recipient: string;
+  amount: string;
+  asset: string;
+  status: 'pending' | 'confirmed' | 'failed';
+  date: Date;
+  txHash?: string;
+  note?: string;
+  label?: string;
+}
 
 export function TransactionHistory() {
-  const router = useRouter();
-  const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<TransactionStatus | ''>('');
-  const [typeFilter, setTypeFilter] = useState<TransactionType | ''>('');
+  const [transactions] = useState<Transaction[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterStatus, setFilterStatus] = useState('all');
+  const [filterAsset, setFilterAsset] = useState('all');
 
-  const { data, isLoading, error } = useTransactions({
-    page,
-    limit: 50,
-    status: statusFilter || undefined,
-    type: typeFilter || undefined,
-  });
-
-  const handleExportCSV = () => {
-    if (!data?.transactions) return;
-
-    const headers = ['Date', 'Type', 'Status', 'Amount', 'Asset', 'From', 'To', 'Tx Hash'];
-    const rows = data.transactions.map((tx) => [
-      new Date(tx.createdAt).toISOString(),
-      tx.type,
-      tx.status,
-      tx.amount,
-      tx.asset,
-      tx.from,
-      tx.to,
-      tx.txHash || '',
-    ]);
-
-    const csvContent = [
-      headers.join(','),
-      ...rows.map((row) => row.map((cell) => `"${cell}"`).join(',')),
-    ].join('\n');
-
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `transactions-${new Date().toISOString()}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'confirmed':
+        return 'text-green-600 bg-green-50 border-green-200';
+      case 'pending':
+        return 'text-yellow-600 bg-yellow-50 border-yellow-200';
+      case 'failed':
+        return 'text-red-600 bg-red-50 border-red-200';
+      default:
+        return 'text-gray-600 bg-gray-50 border-gray-200';
+    }
   };
 
-  // Filter transactions by search query (address or hash)
-  const filteredTransactions = data?.transactions.filter((tx) => {
-    if (!searchQuery) return true;
-    const query = searchQuery.toLowerCase();
-    return (
-      tx.from.toLowerCase().includes(query) ||
-      tx.to.toLowerCase().includes(query) ||
-      (tx.txHash && tx.txHash.toLowerCase().includes(query))
-    );
-  });
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'confirmed':
+        return <Icons.Check className="w-4 h-4" />;
+      case 'pending':
+        return <Icons.Clock className="w-4 h-4" />;
+      case 'failed':
+        return <Icons.X className="w-4 h-4" />;
+      default:
+        return null;
+    }
+  };
 
-  if (isLoading) {
-    return (
-      <Card className="p-6">
-        <p className="text-center text-muted-foreground">Loading transactions...</p>
-      </Card>
-    );
-  }
-
-  if (error) {
-    return (
-      <Card className="p-6">
-        <p className="text-center text-red-500">
-          {error instanceof Error ? error.message : 'Failed to load transactions'}
-        </p>
-      </Card>
-    );
-  }
+  const formatAddress = (address: string) => {
+    return `${address.slice(0, 12)}...${address.slice(-8)}`;
+  };
 
   return (
-    <div className="space-y-6">
-      {/* Filters */}
-      <Card className="p-6">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-          {/* Search */}
-          <div className="md:col-span-2 space-y-2">
-            <Label htmlFor="search">Search by Address or Hash</Label>
-            <Input
-              id="search"
-              type="text"
-              placeholder="addr_test1... or tx hash"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
+    <Card className="bg-white border border-border p-6 shadow-sm">
+      <div className="space-y-6">
+        {/* Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-2xl font-bold text-foreground">Transaction History</h2>
+            <p className="text-sm text-muted-foreground mt-1">View and manage your payment history</p>
           </div>
-
-          {/* Status Filter */}
-          <div className="space-y-2">
-            <Label htmlFor="status">Status</Label>
-            <Select
-              id="status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as TransactionStatus | '')}
-            >
-              <option value="">All Statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="SUBMITTED">Submitted</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="FAILED">Failed</option>
-              <option value="CANCELLED">Cancelled</option>
-            </Select>
-          </div>
-
-          {/* Type Filter */}
-          <div className="space-y-2">
-            <Label htmlFor="type">Type</Label>
-            <Select
-              id="type"
-              value={typeFilter}
-              onChange={(e) => setTypeFilter(e.target.value as TransactionType | '')}
-            >
-              <option value="">All Types</option>
-              <option value="PAYMENT">Payment</option>
-              <option value="ESCROW_LOCK">Escrow Lock</option>
-              <option value="ESCROW_RELEASE">Escrow Release</option>
-              <option value="PAYROLL">Payroll</option>
-              <option value="TREASURY">Treasury</option>
-            </Select>
-          </div>
-        </div>
-
-        {/* Export Button */}
-        <div className="mt-4 flex justify-end">
-          <Button
-            variant="outline"
-            onClick={handleExportCSV}
-            disabled={!filteredTransactions || filteredTransactions.length === 0}
-          >
+          <Button variant="outline" className="gap-2">
+            <Icons.Download className="w-4 h-4" />
             Export CSV
           </Button>
         </div>
-      </Card>
 
-      {/* Transactions Table */}
-      <Card className="overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full">
-            <thead className="bg-muted">
-              <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Date
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Type
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Status
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Amount
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  From/To
-                </th>
-                <th className="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-border">
-              {filteredTransactions && filteredTransactions.length > 0 ? (
-                filteredTransactions.map((tx) => {
-                  const statusColor = STATUS_COLORS[tx.status] || STATUS_COLORS.PENDING;
-                  return (
-                    <tr
-                      key={tx.id}
-                      className="hover:bg-muted/50 cursor-pointer"
-                      onClick={() =>
-                        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                        router.push(`/payments/transactions/${tx.id}` as any)
-                      }
-                    >
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        {new Date(tx.createdAt).toLocaleDateString()}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        {tx.type.replace(/_/g, ' ')}
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
-                        <span className={`inline-block px-2 py-1 rounded-full text-xs font-medium ${statusColor}`}>
-                          {tx.status}
-                        </span>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm font-mono">
-                        {parseFloat(tx.amount).toFixed(6)} {tx.asset}
-                      </td>
-                      <td className="px-6 py-4 text-sm">
-                        <div className="space-y-1">
-                          <p className="text-xs text-muted-foreground">From:</p>
-                          <p className="font-mono text-xs truncate max-w-[200px]">{tx.from}</p>
-                          <p className="text-xs text-muted-foreground">To:</p>
-                          <p className="font-mono text-xs truncate max-w-[200px]">{tx.to}</p>
-                        </div>
-                      </td>
-                      <td className="px-6 py-4 whitespace-nowrap text-sm">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                            router.push(`/payments/transactions/${tx.id}` as any);
-                          }}
-                        >
-                          View
-                        </Button>
-                      </td>
-                    </tr>
-                  );
-                })
-              ) : (
-                <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-muted-foreground">
-                    No transactions found
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+        {/* Filters */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="relative">
+            <Icons.Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Input
+              placeholder="Search by address or tx hash..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="pl-10"
+            />
+          </div>
+          <Select value={filterStatus} onChange={(e) => setFilterStatus(e.target.value)}>
+            <option value="all">All Status</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="pending">Pending</option>
+            <option value="failed">Failed</option>
+          </Select>
+          <Select value={filterAsset} onChange={(e) => setFilterAsset(e.target.value)}>
+            <option value="all">All Assets</option>
+            <option value="ADA">ADA</option>
+            <option value="USDC">USDC</option>
+            <option value="DJED">DJED</option>
+            <option value="iUSD">iUSD</option>
+          </Select>
         </div>
 
-        {/* Pagination */}
-        {data && data.pagination.totalPages > 1 && (
-          <div className="px-6 py-4 border-t flex items-center justify-between">
-            <div className="text-sm text-muted-foreground">
-              Page {data.pagination.page} of {data.pagination.totalPages} (
-              {data.pagination.total} total)
+        {/* Transaction List */}
+        {transactions.length === 0 ? (
+          <div className="text-center py-16">
+            <div className="w-16 h-16 rounded-full bg-primary/10 mx-auto mb-4 flex items-center justify-center">
+              <Icons.History className="w-8 h-8 text-primary" />
             </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={!data.pagination.hasPreviousPage}
+            <h3 className="text-lg font-semibold text-foreground mb-2">No transactions yet</h3>
+            <p className="text-muted-foreground">Your transaction history will appear here</p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {transactions.map((tx) => (
+              <div
+                key={tx.id}
+                className="flex items-center justify-between p-4 rounded-lg border border-border hover:bg-gray-50 transition-colors"
               >
-                Previous
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setPage((p) => p + 1)}
-                disabled={!data.pagination.hasNextPage}
-              >
-                Next
-              </Button>
-            </div>
+                <div className="flex items-center gap-4 flex-1">
+                  <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <Icons.Send className="w-5 h-5 text-primary" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <p className="font-medium text-foreground">To: {formatAddress(tx.recipient)}</p>
+                      {tx.label && (
+                        <span className="px-2 py-0.5 text-xs rounded-full bg-blue-50 text-blue-600 border border-blue-200">
+                          {tx.label}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      {tx.date.toLocaleDateString()} at {tx.date.toLocaleTimeString()}
+                    </p>
+                    {tx.note && (
+                      <p className="text-xs text-muted-foreground mt-1 italic">Note: {tx.note}</p>
+                    )}
+                  </div>
+                </div>
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <p className="font-bold text-foreground">
+                      {tx.amount} {tx.asset}
+                    </p>
+                    <div className={`inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium border ${getStatusColor(tx.status)}`}>
+                      {getStatusIcon(tx.status)}
+                      <span className="capitalize">{tx.status}</span>
+                    </div>
+                  </div>
+                  <Button variant="ghost" size="sm">
+                    <Icons.ArrowRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
-      </Card>
-    </div>
+      </div>
+    </Card>
   );
 }

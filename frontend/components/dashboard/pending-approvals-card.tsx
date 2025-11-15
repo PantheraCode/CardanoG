@@ -75,7 +75,7 @@ export function PendingApprovalsCard() {
         <CardTitle className="text-lg">
           Pending Approvals
           {total > 0 && (
-            <span className="ml-2 inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-white bg-red-500 rounded-full">
+            <span className="ml-2 inline-flex items-center justify-center w-6 h-6 text-xs font-bold text-foreground bg-red-500 rounded-full">
               {total}
             </span>
           )}

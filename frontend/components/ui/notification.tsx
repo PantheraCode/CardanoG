@@ -71,7 +71,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
           <p className={`text-sm font-medium ${styles.textColor}`} role="heading" aria-level={2}>
             {notification.title}
           </p>
-          <p className="mt-1 text-sm text-gray-700 dark:text-gray-300">
+          <p className="mt-1 text-sm text-gray-700 dark:text-muted-foreground">
             {notification.message}
           </p>
         </div>
@@ -82,7 +82,7 @@ function NotificationItem({ notification }: { notification: Notification }) {
             }
             removeNotification(notification.id);
           }}
-          className="ml-3 flex-shrink-0 text-gray-400 hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
+          className="ml-3 flex-shrink-0 text-muted-foreground hover:text-gray-600 dark:hover:text-gray-200 transition-colors"
           aria-label="Dismiss notification"
         >
           <span className="text-xl">×</span>
