@@ -11,12 +11,12 @@ const quickActions = [
     icon: Icons.Send,
     href: '/payments' as const,
     color: 'purple',
-    gradient: 'from-purple-600 to-purple-700',
-    hoverShadow: 'hover:shadow-purple-500/30',
-    iconBg: 'bg-purple-600/20',
-    iconHoverBg: 'group-hover:bg-purple-600/40',
-    textHover: 'group-hover:text-purple-400',
-    borderHover: 'hover:border-purple-500/60',
+    gradient: 'from-primary to-primary',
+    hoverShadow: 'hover:shadow-primary/30',
+    iconBg: 'bg-primary/20',
+    iconHoverBg: 'group-hover:bg-primary/40',
+    textHover: 'group-hover:text-primary',
+    borderHover: 'hover:border-primary/60',
   },
   {
     title: 'Payroll',
@@ -63,7 +63,7 @@ export function QuickActions() {
   return (
     <div className="space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-200">
       <div className="flex items-center justify-between">
-        <h2 className="font-display text-2xl md:text-3xl font-bold text-white tracking-tight">
+        <h2 className="font-display text-2xl md:text-3xl font-bold text-foreground tracking-tight">
           Quick Actions
         </h2>
       </div>
@@ -76,13 +76,13 @@ export function QuickActions() {
               <Card
                 className={`
                   relative overflow-hidden
-                  bg-gray-900/50 backdrop-blur-sm
-                  border border-gray-800
+                  bg-white
+                  border border-border
                   p-8
                   ${action.borderHover}
-                  hover:bg-gray-900/80
+                  hover:bg-gray-50
                   hover:scale-[1.05]
-                  hover:shadow-2xl
+                  hover:shadow-xl
                   ${action.hoverShadow}
                   transition-all duration-300
                   cursor-pointer
@@ -111,27 +111,27 @@ export function QuickActions() {
                       transition-all duration-300
                     `}
                   >
-                    <Icon className="w-8 h-8 text-white" />
+                    <Icon className="w-8 h-8 text-foreground" />
                   </div>
 
                   {/* Text */}
                   <div className="space-y-1">
                     <h3
                       className={`
-                        font-display text-xl font-bold text-white
+                        font-display text-xl font-bold text-foreground
                         ${action.textHover}
                         transition-colors duration-300
                       `}
                     >
                       {action.title}
                     </h3>
-                    <p className="text-sm text-gray-400 group-hover:text-gray-300 transition-colors">
+                    <p className="text-sm text-muted-foreground group-hover:text-muted-foreground transition-colors">
                       {action.description}
                     </p>
                   </div>
 
                   {/* Arrow indicator */}
-                  <div className="flex items-center gap-2 text-gray-500 group-hover:text-white transition-colors">
+                  <div className="flex items-center gap-2 text-muted-foreground group-hover:text-foreground transition-colors">
                     <span className="text-xs font-medium">Go</span>
                     <Icons.ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                   </div>

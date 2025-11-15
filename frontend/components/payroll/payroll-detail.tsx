@@ -35,7 +35,7 @@ const STATUS_COLORS = {
   DRAFT: 'bg-gray-100 text-gray-800',
   PENDING: 'bg-yellow-100 text-yellow-800',
   APPROVED: 'bg-blue-100 text-blue-800',
-  SUBMITTED: 'bg-purple-100 text-purple-800',
+  SUBMITTED: 'bg-primary/10 text-primary',
   CONFIRMED: 'bg-green-100 text-green-800',
   FAILED: 'bg-red-100 text-red-800',
   CANCELLED: 'bg-gray-100 text-gray-800',
@@ -207,11 +207,11 @@ export function PayrollDetail({ batch }: PayrollDetailProps) {
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center ${
                     submissionStep === 'building'
-                      ? 'bg-blue-500 text-white'
+                      ? 'bg-blue-500 text-foreground'
                       : submissionStep === 'signing' ||
                         submissionStep === 'submitting' ||
                         submissionStep === 'success'
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-green-500 text-foreground'
                       : 'bg-gray-200'
                   }`}
                 >
@@ -223,9 +223,9 @@ export function PayrollDetail({ batch }: PayrollDetailProps) {
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center ${
                     submissionStep === 'signing'
-                      ? 'bg-blue-500 text-white'
+                      ? 'bg-blue-500 text-foreground'
                       : submissionStep === 'submitting' || submissionStep === 'success'
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-green-500 text-foreground'
                       : 'bg-gray-200'
                   }`}
                 >
@@ -237,9 +237,9 @@ export function PayrollDetail({ batch }: PayrollDetailProps) {
                 <div
                   className={`w-6 h-6 rounded-full flex items-center justify-center ${
                     submissionStep === 'submitting'
-                      ? 'bg-blue-500 text-white'
+                      ? 'bg-blue-500 text-foreground'
                       : submissionStep === 'success'
-                      ? 'bg-green-500 text-white'
+                      ? 'bg-green-500 text-foreground'
                       : 'bg-gray-200'
                   }`}
                 >

@@ -75,12 +75,12 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
     return (
       <div className="flex items-center gap-3">
         <div className="text-right">
-          <div className="font-semibold text-white text-[15px]">{balance?.ada ? `${balance.ada} ADA` : 'Loading...'}</div>
-          <div className="text-gray-400 text-xs">{formatAddress(address)}</div>
+          <div className="font-semibold text-foreground text-[15px]">{balance?.ada ? `${balance.ada} ADA` : 'Loading...'}</div>
+          <div className="text-muted-foreground text-xs">{formatAddress(address)}</div>
         </div>
         <button 
           onClick={handleDisconnect}
-          className="px-5 py-2.5 rounded-full border border-purple-500/30 text-purple-300 text-[15px] font-semibold hover:bg-purple-500/10 hover:border-purple-500/50 transition-all"
+          className="px-5 py-2.5 rounded-full border border-primary/30 text-primary text-[15px] font-semibold hover:bg-primary/10 hover:border-primary/50 transition-all"
         >
           Disconnect
         </button>
@@ -92,7 +92,7 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
     <>
       <button 
         onClick={() => setIsOpen(true)}
-        className="px-7 py-3 rounded-full bg-gradient-to-r from-purple-600 to-purple-500 text-white text-[15px] font-bold hover:shadow-lg hover:shadow-purple-500/50 hover:scale-105 transition-all flex items-center gap-2"
+        className="px-7 py-3 rounded-full bg-primary text-primary-foreground text-[15px] font-bold hover:shadow-lg hover:shadow-primary/30 hover:scale-105 transition-all flex items-center gap-2"
       >
         {showIcon && (
           <svg 
@@ -115,9 +115,9 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent>
           <DialogHeader>
-            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-600/20 flex items-center justify-center">
+            <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
               <svg 
-                className="w-8 h-8 text-purple-400" 
+                className="w-8 h-8 text-primary" 
                 fill="none" 
                 stroke="currentColor" 
                 viewBox="0 0 24 24"
@@ -145,8 +145,8 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
             
             {availableWallets.length === 0 ? (
               <div className="text-center py-12">
-                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-purple-600/10 flex items-center justify-center">
-                  <svg className="w-8 h-8 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-primary/10 flex items-center justify-center">
+                  <svg className="w-8 h-8 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
                   </svg>
                 </div>
@@ -162,7 +162,7 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
                 {availableWallets.map((wallet, index) => (
                   <button
                     key={wallet.name}
-                    className="w-full p-4 rounded-xl bg-purple-600/5 border-2 border-purple-500/20 hover:border-purple-500/50 hover:bg-purple-600/10 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group hover:scale-[1.02] active:scale-[0.98]"
+                    className="w-full p-4 rounded-xl bg-primary/5 border-2 border-primary/20 hover:border-primary/50 hover:bg-primary/10 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed group hover:scale-[1.02] active:scale-[0.98]"
                     onClick={() => !isConnecting && handleConnect(wallet.name)}
                     disabled={isConnecting}
                     style={{
@@ -171,18 +171,18 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
                   >
                     <div className="flex items-center gap-4">
                       {wallet.icon && (
-                        <div className="w-12 h-12 rounded-xl bg-purple-600/10 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-600/20 transition-colors">
+                        <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0 group-hover:bg-primary/20 transition-colors">
                           <img src={wallet.icon} alt={wallet.name} className="w-8 h-8" />
                         </div>
                       )}
                       <div className="flex-1 text-left">
-                        <div className="font-semibold capitalize text-white text-lg">{wallet.name}</div>
-                        <div className="text-sm text-gray-400">
+                        <div className="font-semibold capitalize text-foreground text-lg">{wallet.name}</div>
+                        <div className="text-sm text-muted-foreground">
                           API v{wallet.apiVersion}
                         </div>
                       </div>
                       {isConnecting ? (
-                        <div className="flex items-center gap-2 text-purple-400">
+                        <div className="flex items-center gap-2 text-primary">
                           <svg className="animate-spin h-5 w-5" fill="none" viewBox="0 0 24 24">
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -190,7 +190,7 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
                           <span className="text-sm">Connecting...</span>
                         </div>
                       ) : (
-                        <svg className="w-5 h-5 text-purple-400 group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-5 h-5 text-primary group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                         </svg>
                       )}
@@ -201,8 +201,8 @@ export function WalletConnector({ showIcon = false }: WalletConnectorProps) {
             )}
           </div>
           
-          <div className="mt-6 pt-6 border-t border-purple-500/20">
-            <p className="text-center text-xs text-gray-500">
+          <div className="mt-6 pt-6 border-t border-border">
+            <p className="text-center text-xs text-muted-foreground">
               By connecting, you agree to CardanoPay's Terms of Service
             </p>
           </div>

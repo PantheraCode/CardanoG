@@ -202,7 +202,7 @@ export function TreasuryDashboard({ treasuryId, treasury }: TreasuryDashboardPro
                   <span
                     className={`px-2 py-1 text-xs rounded-full ${
                       signer.role === 'ADMIN'
-                        ? 'bg-purple-100 text-purple-700 dark:bg-purple-900 dark:text-purple-300'
+                        ? 'bg-primary/10 text-primary dark:bg-primary dark:text-primary'
                         : signer.role === 'APPROVER'
                         ? 'bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300'
                         : 'bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-300'
