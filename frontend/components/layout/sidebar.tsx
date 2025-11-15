@@ -63,38 +63,56 @@ export function Sidebar({ onCollapseChange }: SidebarProps = {}) {
         onMouseEnter={() => setIsHovered(true)}
         onMouseLeave={() => setIsHovered(false)}
         className={cn(
-          'fixed left-0 top-0 z-40 h-screen border-r transition-all duration-300 ease-in-out group',
-          'bg-white',
-          'border-border shadow-sm',
+          'fixed left-0 top-0 z-40 h-screen backdrop-blur-xl border-r transition-all duration-300 ease-in-out group',
+          'bg-gradient-to-b from-gray-900/95 via-gray-900/98 to-black/95',
+          'border-purple-500/10 hover:border-purple-500/20',
           isExpanded ? 'w-72' : 'w-20'
         )}
       >
+        {/* Decorative gradient overlay */}
+        <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
         
         <div className="flex flex-col h-full relative z-10">
           {/* Header */}
-          <div className="h-20 flex items-center justify-between gap-3 px-6 border-b border-border bg-white">
-            <div
-              onClick={() => setIsCollapsed(!isCollapsed)}
-              className="flex items-center gap-3 group/logo min-w-0 flex-1 hover:opacity-80 transition-opacity cursor-pointer"
+          <div className="h-20 flex items-center justify-between gap-3 px-6 border-b border-purple-500/10">
+            <Link 
+              href="/" 
+              className="flex items-center gap-3 group/logo animate-in fade-in duration-300 min-w-0 flex-1"
             >
-              <div className="w-12 h-12 flex-shrink-0 rounded-xl bg-primary/10 p-2 flex items-center justify-center transition-all duration-300 group-hover/logo:scale-110 group-hover/logo:shadow-lg group-hover/logo:shadow-primary/30">
+              <div className="w-10 h-10 flex-shrink-0 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-600/10 p-2 flex items-center justify-center transition-all duration-300 group-hover/logo:scale-110 group-hover/logo:shadow-lg group-hover/logo:shadow-purple-500/30">
                 <img 
-                  src="/images/icons/icon.svg" 
+                  src="/images/icons/icon.png" 
                   alt="CardanoPay Logo" 
                   className="w-full h-full object-contain"
                 />
               </div>
               {isExpanded && (
                 <span className="font-display text-2xl font-bold tracking-tight truncate">
-                  <span className="text-foreground">Cardano</span>
-                  <span className="text-primary">Pay</span>
+                  <span className="text-white">Cardano</span>
+                  <span className="bg-gradient-to-r from-purple-400 to-purple-600 bg-clip-text text-transparent">Pay</span>
                 </span>
               )}
-            </div>
+            </Link>
+            
+            {isExpanded && (
+              <Button
+                variant="ghost"
+                size="lg"
+                onClick={() => setIsCollapsed(!isCollapsed)}
+                className={cn(
+                  "text-gray-400 hover:text-white transition-all h-10 w-10 p-0 flex-shrink-0",
+                  "hover:bg-purple-500/10 hover:border-purple-500/30 border border-transparent",
+                  "hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20 rounded-lg",
+                  "animate-in fade-in duration-300"
+                )}
+              >
+                <Icons.ChevronLeft className="w-6 h-6" />
+              </Button>
+            )}
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-primary/20 scrollbar-track-transparent">
+          <nav className="flex-1 px-4 py-6 space-y-2 overflow-y-auto scrollbar-thin scrollbar-thumb-purple-500/20 scrollbar-track-transparent">
             {navItems.map((item, index) => {
               const isActive = pathname === item.href || pathname.startsWith(item.href + '/');
               const Icon = item.icon;
@@ -104,14 +122,19 @@ export function Sidebar({ onCollapseChange }: SidebarProps = {}) {
                   key={item.href}
                   href={item.href as any}
                   className={cn(
-                    'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group/nav relative overflow-hidden',
+                    'flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group/nav animate-in fade-in slide-in-from-left-4 relative overflow-hidden',
                     isActive
-                      ? 'bg-primary text-primary-foreground shadow-sm'
-                      : 'text-muted-foreground hover:text-foreground hover:bg-primary/10 border border-transparent hover:border-primary/20',
+                      ? 'bg-gradient-to-r from-purple-600 to-purple-500 text-white shadow-lg shadow-purple-500/30'
+                      : 'text-gray-400 hover:text-white hover:bg-gradient-to-r hover:from-purple-500/10 hover:to-purple-600/5 border border-transparent hover:border-purple-500/20',
                     !isExpanded && 'justify-center'
                   )}
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
+                  {/* Shine effect on hover */}
+                  {!isActive && (
+                    <div className="absolute inset-0 bg-gradient-to-r from-transparent via-purple-400/10 to-transparent translate-x-[-100%] group-hover/nav:translate-x-[100%] transition-transform duration-700" />
+                  )}
+                  
                   <Icon className={cn(
                     'w-5 h-5 transition-transform relative z-10',
                     isActive && 'scale-110',
@@ -129,21 +152,21 @@ export function Sidebar({ onCollapseChange }: SidebarProps = {}) {
           </nav>
 
           {/* Wallet Info & Disconnect */}
-          <div className="border-t border-border p-4 space-y-3 bg-white">
+          <div className="border-t border-purple-500/10 p-4 space-y-3">
             {/* Balance Display */}
             {isExpanded && (
-              <div className="px-4 py-3 bg-primary/5 border border-primary/20 rounded-xl space-y-2 hover:border-primary/30 transition-all">
+              <div className="px-4 py-3 bg-gradient-to-br from-purple-500/10 to-purple-600/5 border border-purple-500/20 rounded-xl space-y-2 animate-in fade-in slide-in-from-bottom-4 hover:border-purple-500/30 hover:shadow-lg hover:shadow-purple-500/10 transition-all">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs text-muted-foreground font-medium">Available Balance</span>
-                  <div className="w-6 h-6 rounded-lg bg-primary/10 flex items-center justify-center">
-                    <Icons.Wallet className="w-3.5 h-3.5 text-primary" />
+                  <span className="text-xs text-gray-400 font-medium">Available Balance</span>
+                  <div className="w-6 h-6 rounded-lg bg-purple-500/20 flex items-center justify-center">
+                    <Icons.Wallet className="w-3.5 h-3.5 text-purple-400" />
                   </div>
                 </div>
                 <div className="space-y-1">
-                  <p className="text-2xl font-bold text-foreground font-display">
+                  <p className="text-2xl font-bold text-white font-display">
                     ₳{parseFloat(balanceAda).toFixed(2)}
                   </p>
-                  <p className="text-xs text-muted-foreground">
+                  <p className="text-xs text-gray-500">
                     ${(parseFloat(balanceAda) * 0.35).toFixed(2)} USD
                   </p>
                 </div>
@@ -151,21 +174,21 @@ export function Sidebar({ onCollapseChange }: SidebarProps = {}) {
             )}
 
             {!isExpanded && (
-              <div className="flex justify-center py-2">
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center border border-primary/20 hover:scale-110 transition-all">
-                  <Icons.Wallet className="w-5 h-5 text-primary" />
+              <div className="flex justify-center py-2 animate-in fade-in">
+                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/20 to-purple-600/10 flex items-center justify-center border border-purple-500/20 hover:scale-110 hover:shadow-lg hover:shadow-purple-500/20 transition-all">
+                  <Icons.Wallet className="w-5 h-5 text-purple-400" />
                 </div>
               </div>
             )}
 
             {/* Wallet Address */}
             {isExpanded && (
-              <div className="px-4 py-2 bg-green-50 border border-green-200 rounded-lg hover:border-green-300 transition-all">
+              <div className="px-4 py-2 bg-gradient-to-br from-green-500/5 to-emerald-500/5 border border-green-500/20 rounded-lg animate-in fade-in slide-in-from-bottom-4 delay-75 hover:border-green-500/30 transition-all">
                 <div className="flex items-center gap-2">
-                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                  <span className="text-xs text-muted-foreground font-medium">Connected</span>
+                  <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse shadow-lg shadow-green-400/50" />
+                  <span className="text-xs text-gray-400 font-medium">Connected</span>
                 </div>
-                <p className="text-xs font-mono text-muted-foreground mt-1 truncate">
+                <p className="text-xs font-mono text-gray-300 mt-1 truncate">
                   {shortAddress}
                 </p>
               </div>
@@ -175,7 +198,7 @@ export function Sidebar({ onCollapseChange }: SidebarProps = {}) {
             <Button
               onClick={handleDisconnect}
               className={cn(
-                'w-full bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 border border-red-200 hover:border-red-300 transition-all',
+                'w-full bg-gradient-to-r from-red-600/10 to-red-500/10 hover:from-red-600/20 hover:to-red-500/20 text-red-400 hover:text-red-300 border border-red-600/30 hover:border-red-600/50 transition-all animate-in fade-in slide-in-from-bottom-4 delay-150 hover:scale-105 hover:shadow-lg hover:shadow-red-500/20',
                 !isExpanded && 'px-0'
               )}
             >

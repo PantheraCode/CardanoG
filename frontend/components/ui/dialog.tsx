@@ -105,7 +105,7 @@ export function Dialog({ open, onOpenChange, children }: DialogProps) {
       }}
     >
       <div
-        className="fixed inset-0 bg-black/50"
+        className="fixed inset-0 bg-black/80"
         onClick={() => onOpenChange(false)}
         aria-hidden="true"
       />
@@ -130,11 +130,13 @@ export function DialogContent({ children, className }: DialogContentProps) {
   return (
     <div
       className={cn(
-        'bg-card border border-border rounded-2xl shadow-2xl p-8 w-full',
+        'bg-gradient-to-br from-purple-600 to-purple-700 rounded-2xl shadow-2xl shadow-purple-500/40 p-1 w-full',
         className
       )}
     >
-      {children}
+      <div className="bg-black rounded-xl p-8 w-full">
+        {children}
+      </div>
     </div>
   );
 }
@@ -154,7 +156,7 @@ interface DialogTitleProps {
 }
 
 export function DialogTitle({ children, className }: DialogTitleProps) {
-  return <h2 className={cn('text-2xl font-bold text-foreground text-center', className)}>{children}</h2>;
+  return <h2 className={cn('text-2xl font-bold text-white text-center', className)}>{children}</h2>;
 }
 
 interface DialogDescriptionProps {

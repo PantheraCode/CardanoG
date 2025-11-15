@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-// Hex Pattern Background - Cardano Theme
+// Hex Pattern Background - Deep Space Theme
 export function HexPattern() {
   return (
     <div className="absolute inset-0 opacity-[0.04] pointer-events-none">
@@ -12,7 +12,7 @@ export function HexPattern() {
             <path
               d="M30 0 L45 13 L45 39 L30 52 L15 39 L15 13 Z"
               fill="none"
-              stroke="#0538af"
+              stroke="#a855f7"
               strokeWidth="1"
             />
           </pattern>
@@ -49,14 +49,14 @@ export function ParticleField() {
       opacity: number;
     }> = [];
 
-    // Create particles - Cardano Theme
+    // Create particles - Deep Space Theme
     for (let i = 0; i < 50; i++) {
       particles.push({
         x: Math.random() * canvas.width,
         y: Math.random() * canvas.height,
         size: Math.random() * 2.5 + 0.5,
         speedY: Math.random() * 0.4 + 0.15,
-        opacity: Math.random() * 0.4 + 0.1,
+        opacity: Math.random() * 0.6 + 0.2,
       });
     }
 
@@ -65,11 +65,11 @@ export function ParticleField() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       particles.forEach((particle) => {
-        // Cardano blue particles
+        // Purple/violet space particles
         const colors = [
-          `rgba(5, 56, 175, ${particle.opacity})`,
-          `rgba(5, 56, 175, ${particle.opacity * 0.8})`,
-          `rgba(5, 56, 175, ${particle.opacity * 0.6})`,
+          `rgba(168, 85, 247, ${particle.opacity})`,
+          `rgba(147, 51, 234, ${particle.opacity})`,
+          `rgba(126, 34, 206, ${particle.opacity})`,
         ];
         ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
         ctx.beginPath();
@@ -78,7 +78,7 @@ export function ParticleField() {
 
         // Add subtle glow
         ctx.shadowBlur = 4;
-        ctx.shadowColor = `rgba(5, 56, 175, ${particle.opacity * 0.5})`;
+        ctx.shadowColor = `rgba(168, 85, 247, ${particle.opacity * 0.5})`;
 
         particle.y -= particle.speedY;
         if (particle.y < -10) {
@@ -145,26 +145,26 @@ export function CursorOrb() {
       ref={orbRef}
       className="fixed w-[250px] h-[250px] rounded-full pointer-events-none z-0"
       style={{
-        background: 'radial-gradient(circle, rgba(5, 56, 175, 0.15), rgba(5, 56, 175, 0.08), transparent 70%)',
+        background: 'radial-gradient(circle, rgba(168, 85, 247, 0.35), rgba(88, 28, 135, 0.2), transparent 70%)',
         filter: 'blur(70px)',
       }}
     />
   );
 }
 
-// Circuit Traces Background - Cardano Theme
+// Circuit Traces Background - Deep Space Theme
 export function CircuitTraces() {
   return (
     <div className="absolute inset-0 opacity-12 pointer-events-none">
       <svg width="100%" height="100%" className="absolute inset-0">
         <defs>
           <pattern id="circuit" x="0" y="0" width="200" height="200" patternUnits="userSpaceOnUse">
-            <path d="M 0 50 L 50 50 L 50 0" stroke="#0538af" strokeWidth="1" fill="none" />
-            <path d="M 50 100 L 100 100 L 100 50" stroke="#0538af" strokeWidth="1" fill="none" />
-            <path d="M 100 150 L 150 150 L 150 100" stroke="#0538af" strokeWidth="1" fill="none" />
-            <circle cx="50" cy="50" r="3" fill="#0538af" opacity="0.6" />
-            <circle cx="100" cy="100" r="3" fill="#0538af" opacity="0.6" />
-            <circle cx="150" cy="150" r="3" fill="#0538af" opacity="0.6" />
+            <path d="M 0 50 L 50 50 L 50 0" stroke="#a855f7" strokeWidth="1" fill="none" />
+            <path d="M 50 100 L 100 100 L 100 50" stroke="#9333ea" strokeWidth="1" fill="none" />
+            <path d="M 100 150 L 150 150 L 150 100" stroke="#7e22ce" strokeWidth="1" fill="none" />
+            <circle cx="50" cy="50" r="3" fill="#a855f7" opacity="0.6" />
+            <circle cx="100" cy="100" r="3" fill="#9333ea" opacity="0.6" />
+            <circle cx="150" cy="150" r="3" fill="#7e22ce" opacity="0.6" />
           </pattern>
         </defs>
         <rect width="100%" height="100%" fill="url(#circuit)" />
@@ -221,7 +221,7 @@ export function StarsBackground() {
         const twinkle = Math.sin(star.twinklePhase) * 0.3 + 0.7;
         const currentOpacity = star.opacity * twinkle;
 
-        ctx.fillStyle = `rgba(5, 56, 175, ${currentOpacity * 0.5})`;
+        ctx.fillStyle = `rgba(168, 85, 247, ${currentOpacity})`;
         ctx.beginPath();
         ctx.arc(star.x, star.y, star.size, 0, Math.PI * 2);
         ctx.fill();
